@@ -1,0 +1,251 @@
+{
+  "schema_version": "reproflow.spec/0.1",
+  "generated": "DERIVED FILE - do not edit. Regenerate with `reproflow compile`.",
+  "plugin": {
+    "name": "rf-py",
+    "language": "python",
+    "version": "0.0.5"
+  },
+  "inputs": {
+    "pyproject.toml": "de74eab004ca5f2adb0e0b976ff7baac9fb4276749568ad2e745d4629a4d5fd4",
+    "uv.lock": "0a753ae79e3d3425d6752efb60c722dab4bc7a92fb6a2c293e1216f4a5f4086f",
+    "reproflow.lock.json": "7e7cee0d49753ba2f87df885b0dfbaa453e248f7f834a86a1d637ab2884a0d8d"
+  },
+  "project": {
+    "name": "hf-dataset-snapshot",
+    "version": "0.1.0",
+    "description": "A fixed, seeded evaluation set cut from a pinned Hugging Face dataset, with a manifest"
+  },
+  "environment": {
+    "python": "python312",
+    "nixpkgs": "nixos-25.11",
+    "scaffold": "uv",
+    "wrapper_cwd": "caller",
+    "dependencies": [
+      "pandas",
+      "pyarrow"
+    ],
+    "lock": {
+      "manager": "uv",
+      "file": "uv.lock",
+      "sha256": "0a753ae79e3d3425d6752efb60c722dab4bc7a92fb6a2c293e1216f4a5f4086f",
+      "packages": {
+        "numpy": "2.5.4",
+        "pandas": "3.1.1",
+        "pyarrow": "26.0.1",
+        "python-dateutil": "4.0.0",
+        "tzdata": "2026.6"
+      }
+    }
+  },
+  "source": {
+    "layout": "roots",
+    "roots": [
+      "src"
+    ],
+    "boundary_files": [
+      "src/hf_dataset_snapshot/__init__.py",
+      "src/hf_dataset_snapshot/node.py",
+      "pyproject.toml",
+      "uv.lock"
+    ],
+    "digest": "486c6ba9bb9eda724b147ec86c57611e1ef86b7cdbb8e534755fa788dea08fa5"
+  },
+  "artifacts": {
+    "eval_set": {
+      "kind": "file",
+      "format": "parquet",
+      "fingerprint": "sha256"
+    },
+    "manifest": {
+      "kind": "file",
+      "format": "json",
+      "fingerprint": "canonical_json"
+    },
+    "dataset": {
+      "kind": "dir",
+      "format": null,
+      "fingerprint": "source",
+      "source": {
+        "type": "hf",
+        "repo_type": "dataset",
+        "repo": "stanfordnlp/imdb",
+        "revision": "main",
+        "store": true,
+        "env": "HF_DATASET_DIR",
+        "commit": "e6281661ce1c48d982bc483cf8a173c1bbeb5d31",
+        "ref": "hf:stanfordnlp/imdb@e628166",
+        "digest": "sha256:f2f1bcb0e779d6c3cdb310b83b3a3bcfc3b6d87df99f70598aaf42f32c7b989e",
+        "files": [
+          {
+            "path": "plain_text/test-00000-of-00001.parquet",
+            "size": 20470363,
+            "sha256": "b52e26e2f872d282ffac460bf9770b25ac6f102cda0e6ca7158df98c94e8b3da"
+          }
+        ]
+      }
+    }
+  },
+  "nodes": {
+    "run": {
+      "run": "hf_dataset_snapshot.node:main",
+      "summary": "A fixed, seeded evaluation set cut from a pinned Hugging Face dataset, with a manifest",
+      "template": "dataset_preparation",
+      "profile": {
+        "level": "seeded",
+        "threads": "host",
+        "name": "reproflow/seeded",
+        "frameworks": [
+          "numpy"
+        ],
+        "env": {
+          "PYTHONHASHSEED": "0",
+          "RF_RUNTIME_FRAMEWORKS": "numpy",
+          "RF_RUNTIME_LEVEL": "seeded",
+          "RF_RUNTIME_PROFILE": "reproflow/seeded",
+          "RF_RUNTIME_THREADS": "host"
+        },
+        "in_process_report": false
+      },
+      "seed": {
+        "env": "RF_SEED",
+        "default": 0
+      },
+      "options": {
+        "env": [
+          "SPLIT_GLOB",
+          "TEXT_COLUMN",
+          "LABEL_COLUMN",
+          "SAMPLE"
+        ]
+      },
+      "inputs": [
+        "dataset"
+      ],
+      "outputs": [
+        "eval_set",
+        "manifest"
+      ],
+      "bindings": {
+        "eval_set": {
+          "env": "EVAL_SET",
+          "default": "/data/out/eval.parquet"
+        },
+        "manifest": {
+          "env": "MANIFEST",
+          "default": "/data/out/manifest.json"
+        }
+      },
+      "interface": {
+        "mode": "open",
+        "args": [],
+        "env": [
+          {
+            "name": "EVAL_SET",
+            "type": "file",
+            "writes": [
+              {
+                "artifact": "eval_set"
+              }
+            ]
+          },
+          {
+            "name": "MANIFEST",
+            "type": "file",
+            "writes": [
+              {
+                "artifact": "manifest"
+              }
+            ]
+          },
+          {
+            "name": "RF_SEED",
+            "type": "int",
+            "role": "seed"
+          },
+          {
+            "name": "SPLIT_GLOB",
+            "type": "str"
+          },
+          {
+            "name": "TEXT_COLUMN",
+            "type": "str"
+          },
+          {
+            "name": "LABEL_COLUMN",
+            "type": "str"
+          },
+          {
+            "name": "SAMPLE",
+            "type": "str"
+          }
+        ],
+        "files": {},
+        "streams": {
+          "stdin": "none",
+          "stdout": "log",
+          "stderr": "log"
+        }
+      },
+      "env": {
+        "HF_DATASETS_OFFLINE": "1",
+        "HF_HUB_OFFLINE": "1",
+        "PYTHONHASHSEED": "0",
+        "RF_RUNTIME_FRAMEWORKS": "numpy",
+        "RF_RUNTIME_LEVEL": "seeded",
+        "RF_RUNTIME_PROFILE": "reproflow/seeded",
+        "RF_RUNTIME_THREADS": "host",
+        "RF_SEED_DEFAULT": "0",
+        "RF_SEED_SOURCE": "env:RF_SEED",
+        "TRANSFORMERS_OFFLINE": "1"
+      },
+      "host_requirements": []
+    }
+  },
+  "default_node": "run",
+  "addons": {},
+  "origins": {
+    "/artifacts/dataset": "pyproject.toml [tool.reproflow.artifacts.dataset]",
+    "/artifacts/dataset/source": "reproflow.lock.json (rfpy lock)",
+    "/artifacts/eval_set": "pyproject.toml [tool.reproflow.artifacts.eval_set]",
+    "/artifacts/manifest": "pyproject.toml [tool.reproflow.artifacts.manifest]",
+    "/container/image": "derived: name:version-<digest of the rest of the spec>",
+    "/default_node": "default (first node)",
+    "/environment/dependencies": "pyproject.toml [project].dependencies",
+    "/environment/lock/manager": "inferred: uv.lock exists",
+    "/environment/lock/packages": "uv.lock (resolved by uv)",
+    "/environment/lock/sha256": "uv.lock (resolved by uv)",
+    "/environment/nixpkgs": "pyproject.toml [tool.reproflow].nixpkgs",
+    "/environment/python": "pyproject.toml [tool.reproflow].python",
+    "/environment/scaffold": "default (uv.lock present)",
+    "/environment/wrapper_cwd": "default (relative paths resolve against the caller's cwd)",
+    "/nodes/run/bindings/eval_set": "pyproject.toml [tool.reproflow.nodes.run].outputs.eval_set",
+    "/nodes/run/bindings/manifest": "pyproject.toml [tool.reproflow.nodes.run].outputs.manifest",
+    "/nodes/run/env": "derived: profile env + seed binding (baked into the node's wrapper) + Hugging Face offline (the node reads pinned remote artifacts)",
+    "/nodes/run/host_requirements": "derived from scaffold 'uv'",
+    "/nodes/run/interface": "derived: the older inputs/outputs, seed and options (open)",
+    "/nodes/run/options": "pyproject.toml [tool.reproflow.nodes.run].options",
+    "/nodes/run/profile/env": "rf-py profiles: level 'seeded' over numpy; python: PYTHONHASHSEED",
+    "/nodes/run/profile/frameworks": "detected in uv.lock",
+    "/nodes/run/profile/in_process_report": "derived: level 'seeded' has in-process actions; runtime addon not registered",
+    "/nodes/run/profile/level": "pyproject.toml [tool.reproflow.nodes.run].profile",
+    "/nodes/run/run": "pyproject.toml [tool.reproflow.nodes.run].run",
+    "/nodes/run/seed": "pyproject.toml [tool.reproflow.nodes.run].seed",
+    "/nodes/run/summary": "pyproject.toml [tool.reproflow.nodes.run].summary",
+    "/nodes/run/template": "pyproject.toml [tool.reproflow.nodes.run].template",
+    "/project/description": "pyproject.toml [project].description",
+    "/project/name": "pyproject.toml [project].name",
+    "/project/version": "pyproject.toml [project].version",
+    "/source/boundary_files": "source roots + pyproject.toml + uv.lock",
+    "/source/digest": "sha256 over (path, sha256) of boundary files",
+    "/source/roots": "inferred from [tool.hatch.build.targets.wheel].packages"
+  },
+  "container": {
+    "image": "hf-dataset-snapshot:0.1.0-2ff8c92eef96",
+    "workdir": "/work",
+    "entrypoints": {
+      "run": "/bin/run"
+    }
+  },
+  "spec_digest": "4a0059f6553c0b0f708a66fadf0775afd9dd6281e549dbba83a6a88c43dd7ba3"
+}

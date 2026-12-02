@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use parma_light-catalog, please cite it as below."
+title: "parma_light-catalog: ready-to-run assessment nodes and workflows for PARMA-light"
+abstract: "Containerised ML and assessment steps for PARMA-light, built reproducibly with reproflow, with workflows for four assessment scenarios; from the project ZERTIFIZIERTE KI."
+type: software
+license: Apache-2.0
+authors:
+  - name: "Maximilian Pintz"
+repository-code: "https://github.com/fraunhofer-iais/parma_light-catalog"
+version: 0.0.1

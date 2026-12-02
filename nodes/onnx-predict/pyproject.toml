@@ -1,0 +1,31 @@
+[project]
+name = "onnx-predict"
+version = "0.1.0"
+description = "Batch inference with any ONNX classifier into the predictions schema"
+requires-python = ">=3.12,<3.13"
+dependencies = ["numpy", "onnxruntime", "pandas", "pyarrow"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/onnx_predict"]
+
+[tool.reproflow]
+nixpkgs = "nixos-25.11"
+python = "python312"
+
+[tool.reproflow.nodes.run]
+run = "onnx_predict.node:main"
+summary = "Batch inference with any ONNX classifier into the predictions schema"
+template = "sklearn_inference"
+profile = "serial"
+options = { env = ["FEATURES", "ID_COLUMN", "LABEL_COLUMN"] }
+inputs = { model = { env = "MODEL", default = "/data/in/model.onnx" }, data = { env = "DATA", default = "/data/in/data.parquet" } }
+outputs = { predictions = { env = "PREDICTIONS", default = "/data/out/predictions.parquet" } }
+
+[tool.reproflow.artifacts]
+model = { kind = "file", format = "onnx", fingerprint = "sha256" }
+data = { kind = "file", format = "parquet", fingerprint = "sha256" }
+predictions = { kind = "file", format = "parquet", fingerprint = "sha256" }

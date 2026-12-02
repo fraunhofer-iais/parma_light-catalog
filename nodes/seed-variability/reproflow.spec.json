@@ -1,0 +1,221 @@
+{
+  "schema_version": "reproflow.spec/0.1",
+  "generated": "DERIVED FILE - do not edit. Regenerate with `reproflow compile`.",
+  "plugin": {
+    "name": "rf-py",
+    "language": "python",
+    "version": "0.0.5"
+  },
+  "inputs": {
+    "pyproject.toml": "e1009c8e16ed55deccb9e18b2b188117f3f05a77f295e9ae37de0e6c3391e03d",
+    "uv.lock": "311e29c1ce83e0c76ff737fbee2da0e155faf54bb5f73631b6b93091d8f3f293"
+  },
+  "project": {
+    "name": "seed-variability",
+    "version": "0.1.0",
+    "description": "Spread of metrics over runs that differ only in their seed: mean, std, interval, coefficient of variation"
+  },
+  "environment": {
+    "python": "python312",
+    "nixpkgs": "nixos-25.11",
+    "scaffold": "uv",
+    "wrapper_cwd": "caller",
+    "dependencies": [
+      "numpy",
+      "scipy"
+    ],
+    "lock": {
+      "manager": "uv",
+      "file": "uv.lock",
+      "sha256": "311e29c1ce83e0c76ff737fbee2da0e155faf54bb5f73631b6b93091d8f3f293",
+      "packages": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1"
+      }
+    }
+  },
+  "source": {
+    "layout": "roots",
+    "roots": [
+      "src"
+    ],
+    "boundary_files": [
+      "src/seed_variability/__init__.py",
+      "src/seed_variability/node.py",
+      "pyproject.toml",
+      "uv.lock"
+    ],
+    "digest": "59407c4cc136600621fca42bf10f104f525eb8231a25b3dea0af88757aca85e3"
+  },
+  "artifacts": {
+    "runs": {
+      "kind": "dir",
+      "format": "json",
+      "fingerprint": "canonical_json"
+    },
+    "variability": {
+      "kind": "file",
+      "format": "json",
+      "fingerprint": "canonical_json"
+    }
+  },
+  "nodes": {
+    "run": {
+      "run": "seed_variability.node:main",
+      "summary": "Spread of metrics over runs that differ only in their seed: mean, std, interval, coefficient of variation",
+      "template": "sklearn_inference",
+      "profile": {
+        "level": "serial",
+        "threads": 1,
+        "name": "reproflow/serial",
+        "frameworks": [
+          "numpy"
+        ],
+        "env": {
+          "BLIS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "NUMEXPR_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "RF_RUNTIME_FRAMEWORKS": "numpy",
+          "RF_RUNTIME_LEVEL": "serial",
+          "RF_RUNTIME_PROFILE": "reproflow/serial",
+          "RF_RUNTIME_THREADS": "1",
+          "VECLIB_MAXIMUM_THREADS": "1"
+        },
+        "in_process_report": false
+      },
+      "seed": {
+        "env": "RF_SEED",
+        "default": 0
+      },
+      "options": {
+        "env": [
+          "METRICS",
+          "CV_MAX"
+        ]
+      },
+      "inputs": [
+        "runs"
+      ],
+      "outputs": [
+        "variability"
+      ],
+      "bindings": {
+        "runs": {
+          "env": "RUNS",
+          "default": "/data/in/runs"
+        },
+        "variability": {
+          "env": "VARIABILITY",
+          "default": "/data/out/variability.json"
+        }
+      },
+      "interface": {
+        "mode": "open",
+        "args": [],
+        "env": [
+          {
+            "name": "RUNS",
+            "type": "file",
+            "reads": [
+              {
+                "artifact": "runs"
+              }
+            ]
+          },
+          {
+            "name": "VARIABILITY",
+            "type": "file",
+            "writes": [
+              {
+                "artifact": "variability"
+              }
+            ]
+          },
+          {
+            "name": "METRICS",
+            "type": "str"
+          },
+          {
+            "name": "CV_MAX",
+            "type": "str"
+          },
+          {
+            "name": "RF_SEED",
+            "type": "int",
+            "role": "seed",
+            "default": 0
+          }
+        ],
+        "files": {},
+        "streams": {
+          "stdin": "none",
+          "stdout": "log",
+          "stderr": "log"
+        }
+      },
+      "env": {
+        "BLIS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "NUMEXPR_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "PYTHONHASHSEED": "0",
+        "RF_RUNTIME_FRAMEWORKS": "numpy",
+        "RF_RUNTIME_LEVEL": "serial",
+        "RF_RUNTIME_PROFILE": "reproflow/serial",
+        "RF_RUNTIME_THREADS": "1",
+        "RF_SEED_DEFAULT": "0",
+        "RF_SEED_SOURCE": "env:RF_SEED",
+        "VECLIB_MAXIMUM_THREADS": "1"
+      },
+      "host_requirements": []
+    }
+  },
+  "default_node": "run",
+  "addons": {},
+  "origins": {
+    "/artifacts/runs": "pyproject.toml [tool.reproflow.artifacts.runs]",
+    "/artifacts/variability": "pyproject.toml [tool.reproflow.artifacts.variability]",
+    "/container/image": "derived: name:version-<digest of the rest of the spec>",
+    "/default_node": "default (first node)",
+    "/environment/dependencies": "pyproject.toml [project].dependencies",
+    "/environment/lock/manager": "inferred: uv.lock exists",
+    "/environment/lock/packages": "uv.lock (resolved by uv)",
+    "/environment/lock/sha256": "uv.lock (resolved by uv)",
+    "/environment/nixpkgs": "pyproject.toml [tool.reproflow].nixpkgs",
+    "/environment/python": "pyproject.toml [tool.reproflow].python",
+    "/environment/scaffold": "default (uv.lock present)",
+    "/environment/wrapper_cwd": "default (relative paths resolve against the caller's cwd)",
+    "/nodes/run/bindings/runs": "pyproject.toml [tool.reproflow.nodes.run].inputs.runs",
+    "/nodes/run/bindings/variability": "pyproject.toml [tool.reproflow.nodes.run].outputs.variability",
+    "/nodes/run/env": "derived: profile env + seed binding (baked into the node's wrapper)",
+    "/nodes/run/host_requirements": "derived from scaffold 'uv'",
+    "/nodes/run/interface": "derived: the older inputs/outputs, seed and options (open); seed variable from the profile",
+    "/nodes/run/options": "pyproject.toml [tool.reproflow.nodes.run].options",
+    "/nodes/run/profile/env": "rf-py profiles: level 'serial' over numpy; python: PYTHONHASHSEED; numpy: OMP_NUM_THREADS, OPENBLAS_NUM_THREADS, MKL_NUM_THREADS, VECLIB_MAXIMUM_THREADS, NUMEXPR_NUM_THREADS, BLIS_NUM_THREADS",
+    "/nodes/run/profile/frameworks": "detected in uv.lock",
+    "/nodes/run/profile/in_process_report": "derived: level 'serial' has in-process actions; runtime addon not registered",
+    "/nodes/run/profile/level": "pyproject.toml [tool.reproflow.nodes.run].profile",
+    "/nodes/run/run": "pyproject.toml [tool.reproflow.nodes.run].run",
+    "/nodes/run/seed": "default for profile 'serial' (env RF_SEED, default 0)",
+    "/nodes/run/summary": "pyproject.toml [tool.reproflow.nodes.run].summary",
+    "/nodes/run/template": "pyproject.toml [tool.reproflow.nodes.run].template",
+    "/project/description": "pyproject.toml [project].description",
+    "/project/name": "pyproject.toml [project].name",
+    "/project/version": "pyproject.toml [project].version",
+    "/source/boundary_files": "source roots + pyproject.toml + uv.lock",
+    "/source/digest": "sha256 over (path, sha256) of boundary files",
+    "/source/roots": "inferred from [tool.hatch.build.targets.wheel].packages"
+  },
+  "container": {
+    "image": "seed-variability:0.1.0-21cfd400a344",
+    "workdir": "/work",
+    "entrypoints": {
+      "run": "/bin/run"
+    }
+  },
+  "spec_digest": "777d3ac3fca24fd7cc267b9001a0d1866f3c80cd37970bdb369b17c32101e463"
+}

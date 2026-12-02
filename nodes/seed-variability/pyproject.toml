@@ -1,0 +1,30 @@
+[project]
+name = "seed-variability"
+version = "0.1.0"
+description = "Spread of metrics over runs that differ only in their seed: mean, std, interval, coefficient of variation"
+requires-python = ">=3.12,<3.13"
+dependencies = ["numpy", "scipy"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/seed_variability"]
+
+[tool.reproflow]
+nixpkgs = "nixos-25.11"
+python = "python312"
+
+[tool.reproflow.nodes.run]
+run = "seed_variability.node:main"
+summary = "Spread of metrics over runs that differ only in their seed: mean, std, interval, coefficient of variation"
+template = "sklearn_inference"
+profile = "serial"
+options = { env = ["METRICS", "CV_MAX"] }
+inputs = { runs = { env = "RUNS", default = "/data/in/runs" } }
+outputs = { variability = { env = "VARIABILITY", default = "/data/out/variability.json" } }
+
+[tool.reproflow.artifacts]
+runs = { kind = "dir", format = "json", fingerprint = "canonical_json" }
+variability = { kind = "file", format = "json", fingerprint = "canonical_json" }

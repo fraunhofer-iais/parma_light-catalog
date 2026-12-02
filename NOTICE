@@ -1,0 +1,11 @@
+parma_light-catalog
+Copyright 2026 Fraunhofer-Gesellschaft zur Förderung der angewandten Forschung e.V.,
+represented by Fraunhofer IAIS
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The pinned models and datasets the nodes download (Hugging Face, torchvision) are not part of
+this repository; each comes under its own license (README, "Third-party models and datasets").
+
+This work was supported by the Ministry of Economic Affairs, Industry, Climate Action and Energy
+of the State of North Rhine-Westphalia as part of the flagship project ZERTIFIZIERTE KI.

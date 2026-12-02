@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "artifacts": {
+    "base_model": {
+      "source": "hf",
+      "type": "model",
+      "repo": "google/bert_uncased_L-2_H-128_A-2",
+      "revision": "main",
+      "include": [
+        "config.json",
+        "model.safetensors",
+        "vocab.txt"
+      ],
+      "exclude": [],
+      "commit": "30b0a37ccaaa32f332884b96992754e246e48c5f",
+      "gated": false,
+      "files": [
+        {
+          "path": "config.json",
+          "size": 382,
+          "sha256": "508e1f01aae55d73355cbdd82609be2f43ba5a0d3428837adbe56cf8391f8b39"
+        },
+        {
+          "path": "model.safetensors",
+          "size": 17739144,
+          "sha256": "7fb69ad9f6866d8983183c930e33828f326470bf6ad8bbb2ad4ed957a92e9414"
+        },
+        {
+          "path": "vocab.txt",
+          "size": 231508,
+          "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+        }
+      ]
+    }
+  }
+}

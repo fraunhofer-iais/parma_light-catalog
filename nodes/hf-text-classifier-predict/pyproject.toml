@@ -1,0 +1,46 @@
+[project]
+name = "hf-text-classifier-predict"
+version = "0.1.0"
+description = "Text classification with a pinned Hugging Face transformer into the predictions schema"
+requires-python = ">=3.12,<3.13"
+dependencies = ["torch==2.9.1", "pandas", "pyarrow", "transformers"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hf_text_classifier_predict"]
+
+[tool.reproflow]
+nixpkgs = "nixos-25.11"
+python = "python312"
+scaffold = "uv-torch"
+
+[tool.reproflow.nodes.run]
+run = "hf_text_classifier_predict.node:main"
+summary = "Text classification with a pinned Hugging Face transformer into the predictions schema"
+template = "pytorch_inference"
+profile = "serial"
+seed = { env = "RF_SEED", default = 0 }
+options = { env = ["BATCH_SIZE", "MAX_LENGTH", "LABEL_MAP"] }
+
+[tool.reproflow.nodes.run.inputs]
+data = { env = "DATA", default = "/data/in/eval.parquet" }
+model = {  }
+
+[tool.reproflow.nodes.run.outputs]
+predictions = { env = "PREDICTIONS", default = "/data/out/predictions.parquet" }
+
+[tool.reproflow.artifacts]
+data = { kind = "file", format = "parquet", fingerprint = "sha256" }
+predictions = { kind = "file", format = "parquet", fingerprint = "sha256" }
+model = { kind = "dir", source = "hf", type = "model", repo = "distilbert/distilbert-base-uncased-finetuned-sst-2-english", revision = "main", include = ["*.json", "model.safetensors", "vocab.txt"], exclude = ["onnx/*"], env = "HF_MODEL_DIR" }

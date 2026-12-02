@@ -1,0 +1,35 @@
+[project]
+name = "hf-dataset-snapshot"
+version = "0.1.0"
+description = "A fixed, seeded evaluation set cut from a pinned Hugging Face dataset, with a manifest"
+requires-python = ">=3.12,<3.13"
+dependencies = ["pandas", "pyarrow"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hf_dataset_snapshot"]
+
+[tool.reproflow]
+nixpkgs = "nixos-25.11"
+python = "python312"
+
+[tool.reproflow.nodes.run]
+run = "hf_dataset_snapshot.node:main"
+summary = "A fixed, seeded evaluation set cut from a pinned Hugging Face dataset, with a manifest"
+template = "dataset_preparation"
+profile = "seeded"
+seed = { env = "RF_SEED", default = 0 }
+options = { env = ["SPLIT_GLOB", "TEXT_COLUMN", "LABEL_COLUMN", "SAMPLE"] }
+inputs = ["dataset"]
+
+[tool.reproflow.nodes.run.outputs]
+eval_set = { env = "EVAL_SET", default = "/data/out/eval.parquet" }
+manifest = { env = "MANIFEST", default = "/data/out/manifest.json" }
+
+[tool.reproflow.artifacts]
+eval_set = { kind = "file", format = "parquet", fingerprint = "sha256" }
+manifest = { kind = "file", format = "json", fingerprint = "canonical_json" }
+dataset = { kind = "dir", source = "hf", type = "dataset", repo = "stanfordnlp/imdb", revision = "main", include = ["plain_text/test-*"], env = "HF_DATASET_DIR" }

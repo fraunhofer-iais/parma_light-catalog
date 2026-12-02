@@ -1,0 +1,31 @@
+[project]
+name = "image-corruptions"
+version = "0.1.0"
+description = "Corrupted copies of an image set at a given severity (noise, blur, brightness, contrast, JPEG)"
+requires-python = ">=3.12,<3.13"
+dependencies = ["numpy", "pandas", "pillow", "pyarrow"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/image_corruptions"]
+
+[tool.reproflow]
+nixpkgs = "nixos-25.11"
+python = "python312"
+
+[tool.reproflow.nodes.run]
+run = "image_corruptions.node:main"
+summary = "Corrupted copies of an image set at a given severity (noise, blur, brightness, contrast, JPEG)"
+template = "dataset_preparation"
+profile = "seeded"
+seed = { env = "RF_SEED", default = 0 }
+options = { env = ["CORRUPTION", "SEVERITY"] }
+inputs = { images = { env = "IMAGES", default = "/data/in/images" } }
+outputs = { corrupted = { env = "CORRUPTED", default = "/data/out/corrupted" } }
+
+[tool.reproflow.artifacts]
+images = { kind = "dir", format = "images", fingerprint = "manifest" }
+corrupted = { kind = "dir", format = "images", fingerprint = "manifest" }

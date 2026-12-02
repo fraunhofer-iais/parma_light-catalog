@@ -1,0 +1,40 @@
+{
+  "columns": {
+    "id": {
+      "type": "id"
+    },
+    "income": {
+      "type": "number",
+      "min": 0
+    },
+    "debt_ratio": {
+      "type": "number",
+      "min": 0,
+      "max": 1
+    },
+    "age": {
+      "type": "number",
+      "min": 18,
+      "max": 100
+    },
+    "years_employed": {
+      "type": "number",
+      "min": 0
+    },
+    "credit_lines": {
+      "type": "number",
+      "min": 0
+    },
+    "late_payments": {
+      "type": "number",
+      "min": 0
+    },
+    "label": {
+      "type": "category",
+      "values": [
+        0,
+        1
+      ]
+    }
+  }
+}

@@ -1,0 +1,32 @@
+[project]
+name = "tabular-data-validation"
+version = "0.1.0"
+description = "Validate a tabular batch against a column schema and a reference batch (drift, ranges, missing values)"
+requires-python = ">=3.12,<3.13"
+dependencies = ["numpy", "pandas", "pyarrow"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tabular_data_validation"]
+
+[tool.reproflow]
+nixpkgs = "nixos-25.11"
+python = "python312"
+
+[tool.reproflow.nodes.run]
+run = "tabular_data_validation.node:main"
+summary = "Validate a tabular batch against a column schema and a reference batch (drift, ranges, missing values)"
+template = "dataset_preparation"
+profile = "seeded"
+options = { env = ["MAX_MISSING_FRACTION", "DRIFT_PSI_MAX"] }
+inputs = { data = { env = "DATA", default = "/data/in/data.parquet" }, reference = { env = "REFERENCE", default = "/data/in/reference.parquet" }, schema = { env = "SCHEMA", default = "/data/in/schema.json" } }
+outputs = { report = { env = "REPORT", default = "/data/out/report.json" } }
+
+[tool.reproflow.artifacts]
+data = { kind = "file", format = "parquet", fingerprint = "sha256" }
+reference = { kind = "file", format = "parquet", fingerprint = "sha256" }
+schema = { kind = "file", format = "json", fingerprint = "canonical_json" }
+report = { kind = "file", format = "json", fingerprint = "canonical_json" }

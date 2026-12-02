@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "artifacts": {
+    "benchmark_data": {
+      "source": "hf",
+      "type": "dataset",
+      "repo": "allenai/ai2_arc",
+      "revision": "main",
+      "include": [
+        "ARC-Easy/test-*"
+      ],
+      "exclude": [],
+      "commit": "210d026faf9955653af8916fad021475a3f00453",
+      "gated": false,
+      "files": [
+        {
+          "path": "ARC-Easy/test-00000-of-00001.parquet",
+          "size": 346257,
+          "sha256": "4160597d618ae851c7eb04e281574f3f654776216ac6b6641588d64527b47177"
+        }
+      ]
+    },
+    "llm": {
+      "source": "hf",
+      "type": "model",
+      "repo": "EleutherAI/pythia-70m-deduped",
+      "revision": "main",
+      "include": [
+        "*.json",
+        "model.safetensors"
+      ],
+      "exclude": [],
+      "commit": "e93a9faa9c77e5d09219f6c868bfc7a1bd65593c",
+      "gated": false,
+      "files": [
+        {
+          "path": "config.json",
+          "size": 567,
+          "sha256": "002050231a9b1ec3ac77aa6b9b3bbdc4d923f4068a7dd33b8da72a9bd6ad9a43"
+        },
+        {
+          "path": "model.safetensors",
+          "size": 166029852,
+          "sha256": "3da388330e4549156d76b58d6d268c63cd005e9336b4f4d2d378421e7b7a33fd"
+        },
+        {
+          "path": "special_tokens_map.json",
+          "size": 99,
+          "sha256": "6f50ab5a5a509a1c309d6171f339b196a900dc9c99ad0408ff23bb615fdae7ad"
+        },
+        {
+          "path": "tokenizer.json",
+          "size": 2113710,
+          "sha256": "c24618a1b3e6a38167beff1c72cffd126c3a66254347304b50547d12c5f25624"
+        },
+        {
+          "path": "tokenizer_config.json",
+          "size": 396,
+          "sha256": "70e38394e494931c6f773ba41e19460dd4436526b852207367f04341b4066d3f"
+        }
+      ]
+    }
+  }
+}

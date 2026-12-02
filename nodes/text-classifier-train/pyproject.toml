@@ -1,0 +1,61 @@
+[project]
+name = "text-classifier-train"
+version = "0.1.0"
+description = "Fine-tune a pinned transformer for text classification: Ray Train workers, a Ray Tune sweep, MLflow tracking"
+requires-python = ">=3.12,<3.13"
+dependencies = ["torch==2.9.1", "transformers", "ray[data,train,tune]", "mlflow", "pandas", "pyarrow"]
+
+# CUDA 12.6 builds: run on a GPU where there is one (V100 and newer), on the CPU otherwise
+[tool.uv.sources]
+torch = { index = "pytorch-cu126" }
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[tool.uv]
+constraint-dependencies = ["nvidia-cudnn-cu12<9.11"]    # the last cuDNN with Volta kernels
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/text_classifier_train"]
+
+# --- reproflow (written by `rfpy init`; edit freely) ---
+[tool.reproflow]
+nixpkgs = "nixos-25.11"    # pinned; change deliberately
+python = "python312"    # uv.lock: all packages from wheels (compared 3.12)
+scaffold = "uv-torch-cuda-wheel"    # torch with CUDA wheels in the dependencies
+
+[tool.reproflow.addons."reproflow/runtime"]
+version = 4
+path = "src/text_classifier_train/reproflow_runtime.py"
+module = "text_classifier_train.reproflow_runtime"
+sha256 = "cae8e25c0d609debe1e0cf7a8780094f563f2568a9851309061ddcf7958bc773"
+
+[tool.reproflow.nodes.run]
+run = "text_classifier_train.node:main"
+summary = "Fine-tune a pinned transformer for text classification: Ray Train workers, a Ray Tune sweep, MLflow tracking"
+template = "pytorch_training"
+profile = "serial"
+seed = { env = "RF_SEED", default = 0 }
+options = { env = ["NUM_WORKERS", "TUNE_SAMPLES", "EPOCHS", "MAX_LENGTH", "MIN_ACCURACY", "VALID_FRACTION", "CUDA_VISIBLE_DEVICES"] }
+
+[tool.reproflow.nodes.run.inputs]
+train = { env = "TRAIN", default = "/data/in/train.parquet" }
+base_model = {  }
+
+[tool.reproflow.nodes.run.outputs]
+model = { env = "MODEL", default = "/data/out/model" }
+training_summary = { env = "SUMMARY", default = "/data/out/training_summary.json" }
+mlflow = { env = "RF_MLFLOW_DIR", default = "/data/out/mlflow" }
+
+[tool.reproflow.artifacts]
+train = { kind = "file", format = "parquet", fingerprint = "sha256" }
+model = { kind = "dir", fingerprint = "sha256" }
+training_summary = { kind = "file", format = "json", fingerprint = "canonical_json" }
+mlflow = { kind = "dir", fingerprint = "none" }
+base_model = { kind = "dir", source = "hf", type = "model", repo = "google/bert_uncased_L-2_H-128_A-2", revision = "main", include = ["config.json", "model.safetensors", "vocab.txt"], env = "HF_MODEL_DIR" }

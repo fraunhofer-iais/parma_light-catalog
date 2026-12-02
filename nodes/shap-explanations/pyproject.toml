@@ -1,0 +1,33 @@
+[project]
+name = "shap-explanations"
+version = "0.1.0"
+description = "Global SHAP feature attributions of a tree model, with watched features that must not lead"
+requires-python = ">=3.12,<3.13"
+dependencies = ["matplotlib", "numpy", "pandas", "pyarrow", "shap", "xgboost-cpu"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/shap_explanations"]
+
+[tool.reproflow]
+nixpkgs = "nixos-25.11"
+python = "python312"
+
+[tool.reproflow.nodes.run]
+run = "shap_explanations.node:main"
+summary = "Global SHAP feature attributions of a tree model, with watched features that must not lead"
+template = "sklearn_inference"
+profile = "serial"
+seed = { env = "RF_SEED", default = 0 }
+options = { env = ["SAMPLE_SIZE", "WATCH_FEATURES", "MAX_RANK"] }
+inputs = { model = { env = "MODEL", default = "/data/in/model.json" }, data = { env = "DATA", default = "/data/in/data.parquet" } }
+outputs = { explanations = { env = "EXPLANATIONS", default = "/data/out/explanations.json" }, importance_plot = { env = "IMPORTANCE_PLOT", default = "/data/out/importance.png" } }
+
+[tool.reproflow.artifacts]
+model = { kind = "file", format = "json", fingerprint = "sha256" }
+data = { kind = "file", format = "parquet", fingerprint = "sha256" }
+explanations = { kind = "file", format = "json", fingerprint = "canonical_json" }
+importance_plot = { kind = "file", format = "png", fingerprint = "sha256" }

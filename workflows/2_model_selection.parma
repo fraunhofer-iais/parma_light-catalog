@@ -1,0 +1,737 @@
+data {
+  "name": "search_corpus",
+  "type": "file",
+  "format": "any",
+  "storage": "platform",
+  "hash": "true",
+  "user_path": "testdata/search/corpus.parquet"
+};
+
+data {
+  "name": "search_queries",
+  "type": "file",
+  "format": "any",
+  "storage": "platform",
+  "hash": "true",
+  "user_path": "testdata/search/queries.parquet"
+};
+
+node {
+  "name": "hf_text_classifier_predict_b",
+  "image": {
+    "name": "hf_text_classifier_predict",
+    "version": "2"
+  },
+  "input": {
+    "seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "RF_SEED"
+    },
+    "batch_size": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "BATCH_SIZE"
+    },
+    "max_length": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "MAX_LENGTH"
+    },
+    "label_map": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "LABEL_MAP"
+    },
+    "data": {
+      "type": "file",
+      "format": "any",
+      "path_in_container": "/data/in/eval.parquet"
+    }
+  },
+  "output": {
+    "predictions": {
+      "type": "file",
+      "format": "any",
+      "path_in_container": "/data/out/predictions.parquet"
+    }
+  }
+};
+
+node {
+  "name": "rag_retrieval_eval_b",
+  "image": {
+    "name": "rag_retrieval_eval",
+    "version": "2"
+  },
+  "input": {
+    "seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "RF_SEED"
+    },
+    "k": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "K"
+    },
+    "thresholds": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "THRESHOLDS"
+    },
+    "corpus": {
+      "type": "file",
+      "format": "any",
+      "path_in_container": "/data/in/corpus.parquet"
+    },
+    "queries": {
+      "type": "file",
+      "format": "any",
+      "path_in_container": "/data/in/queries.parquet"
+    }
+  },
+  "output": {
+    "retrieval": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/out/retrieval.json"
+    },
+    "per_query": {
+      "type": "file",
+      "format": "any",
+      "path_in_container": "/data/out/per_query.parquet"
+    }
+  }
+};
+
+node {
+  "name": "llm_mc_benchmark_b",
+  "image": {
+    "name": "llm_mc_benchmark",
+    "version": "2"
+  },
+  "input": {
+    "seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "RF_SEED"
+    },
+    "split_glob": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "SPLIT_GLOB"
+    },
+    "limit": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "LIMIT"
+    },
+    "thresholds": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "THRESHOLDS"
+    }
+  },
+  "output": {
+    "benchmark": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/out/benchmark.json"
+    },
+    "predictions": {
+      "type": "file",
+      "format": "any",
+      "path_in_container": "/data/out/predictions.parquet"
+    }
+  }
+};
+
+node {
+  "name": "assessment_report_selection",
+  "image": {
+    "name": "assessment_report",
+    "version": "1"
+  },
+  "input": {
+    "seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "RF_SEED"
+    },
+    "title": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "TITLE"
+    },
+    "required": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "REQUIRED"
+    },
+    "metrics_a": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/in/results/metrics_a.json"
+    },
+    "metrics_b": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/in/results/metrics_b.json"
+    },
+    "comparison": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/in/results/comparison.json"
+    }
+  },
+  "output": {
+    "report_html": {
+      "type": "file",
+      "format": "any",
+      "path_in_container": "/data/out/report.html"
+    },
+    "summary": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/out/summary.json"
+    }
+  }
+};
+
+workflow {
+  "name": "wf_text_classifier_selection",
+  "input": {},
+  "output": {
+    "eval_set_manifest": {
+      "type": "file",
+      "format": "json"
+    },
+    "selection_html": {
+      "type": "file",
+      "format": "any"
+    },
+    "selection_summary": {
+      "type": "file",
+      "format": "json"
+    }
+  },
+  "bind": {
+    "snapshot_sample": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "2000"
+    },
+    "snapshot_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "snapshot_split_glob": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "**/test-*.parquet"
+    },
+    "snapshot_text_column": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "text"
+    },
+    "snapshot_label_column": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "label"
+    },
+    "predict_a_label_map": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "{\"NEGATIVE\": 0, \"POSITIVE\": 1}"
+    },
+    "predict_a_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "predict_a_batch_size": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "16"
+    },
+    "predict_a_max_length": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "256"
+    },
+    "metrics_a_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "metrics_a_thresholds": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": ""
+    },
+    "metrics_a_check_on": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "estimate"
+    },
+    "metrics_a_bootstrap": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "2000"
+    },
+    "predict_b_label_map": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "{\"NEGATIVE\": 0, \"POSITIVE\": 1}"
+    },
+    "predict_b_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "predict_b_batch_size": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "16"
+    },
+    "predict_b_max_length": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "256"
+    },
+    "metrics_b_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "metrics_b_thresholds": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": ""
+    },
+    "metrics_b_check_on": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "estimate"
+    },
+    "metrics_b_bootstrap": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "2000"
+    },
+    "compare_require": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "better"
+    },
+    "compare_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "compare_alpha": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0.05"
+    },
+    "compare_bootstrap": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "2000"
+    },
+    "report_title": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "Sentiment classifier selection: candidate B vs A"
+    },
+    "report_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "report_required": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": ""
+    }
+  },
+  "connect": {
+    "eval_set": {
+      "type": "file",
+      "format": "any"
+    },
+    "predictions_a": {
+      "type": "file",
+      "format": "any"
+    },
+    "metrics_a": {
+      "type": "file",
+      "format": "json"
+    },
+    "predictions_b": {
+      "type": "file",
+      "format": "any"
+    },
+    "metrics_b": {
+      "type": "file",
+      "format": "json"
+    },
+    "comparison": {
+      "type": "file",
+      "format": "json"
+    }
+  },
+  "nodes": {
+    "snapshot": {
+      "node": {
+        "name": "hf_dataset_snapshot",
+        "version": "latest"
+      },
+      "input": {
+        "sample": "snapshot_sample",
+        "seed": "snapshot_seed",
+        "split_glob": "snapshot_split_glob",
+        "text_column": "snapshot_text_column",
+        "label_column": "snapshot_label_column"
+      },
+      "output": {
+        "eval_set": "eval_set",
+        "manifest": "eval_set_manifest"
+      }
+    },
+    "predict_a": {
+      "node": {
+        "name": "hf_text_classifier_predict",
+        "version": "latest"
+      },
+      "input": {
+        "data": "eval_set",
+        "label_map": "predict_a_label_map",
+        "seed": "predict_a_seed",
+        "batch_size": "predict_a_batch_size",
+        "max_length": "predict_a_max_length"
+      },
+      "output": {
+        "predictions": "predictions_a"
+      }
+    },
+    "metrics_a": {
+      "node": {
+        "name": "classification_metrics",
+        "version": "latest"
+      },
+      "input": {
+        "predictions": "predictions_a",
+        "seed": "metrics_a_seed",
+        "thresholds": "metrics_a_thresholds",
+        "check_on": "metrics_a_check_on",
+        "bootstrap": "metrics_a_bootstrap"
+      },
+      "output": {
+        "metrics": "metrics_a"
+      }
+    },
+    "predict_b": {
+      "node": {
+        "name": "hf_text_classifier_predict_b",
+        "version": "latest"
+      },
+      "input": {
+        "data": "eval_set",
+        "label_map": "predict_b_label_map",
+        "seed": "predict_b_seed",
+        "batch_size": "predict_b_batch_size",
+        "max_length": "predict_b_max_length"
+      },
+      "output": {
+        "predictions": "predictions_b"
+      }
+    },
+    "metrics_b": {
+      "node": {
+        "name": "classification_metrics",
+        "version": "latest"
+      },
+      "input": {
+        "predictions": "predictions_b",
+        "seed": "metrics_b_seed",
+        "thresholds": "metrics_b_thresholds",
+        "check_on": "metrics_b_check_on",
+        "bootstrap": "metrics_b_bootstrap"
+      },
+      "output": {
+        "metrics": "metrics_b"
+      }
+    },
+    "compare": {
+      "node": {
+        "name": "model_comparison",
+        "version": "latest"
+      },
+      "input": {
+        "predictions_a": "predictions_a",
+        "predictions_b": "predictions_b",
+        "require": "compare_require",
+        "seed": "compare_seed",
+        "alpha": "compare_alpha",
+        "bootstrap": "compare_bootstrap"
+      },
+      "output": {
+        "comparison": "comparison"
+      }
+    },
+    "report": {
+      "node": {
+        "name": "assessment_report_selection",
+        "version": "latest"
+      },
+      "input": {
+        "metrics_a": "metrics_a",
+        "metrics_b": "metrics_b",
+        "comparison": "comparison",
+        "title": "report_title",
+        "seed": "report_seed",
+        "required": "report_required"
+      },
+      "output": {
+        "report_html": "selection_html",
+        "summary": "selection_summary"
+      }
+    }
+  }
+};
+
+workflow {
+  "name": "wf_embedding_selection",
+  "input": {},
+  "output": {
+    "retrieval_a": {
+      "type": "file",
+      "format": "json"
+    },
+    "per_query_a": {
+      "type": "file",
+      "format": "any"
+    },
+    "retrieval_b": {
+      "type": "file",
+      "format": "json"
+    },
+    "per_query_b": {
+      "type": "file",
+      "format": "any"
+    }
+  },
+  "bind": {
+    "corpus": {
+      "type": "file",
+      "format": "any",
+      "data": {
+        "name": "search_corpus",
+        "version": "latest"
+      }
+    },
+    "queries": {
+      "type": "file",
+      "format": "any",
+      "data": {
+        "name": "search_queries",
+        "version": "latest"
+      }
+    },
+    "retrieval_a_thresholds": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "{\"recall@5\": 0.8}"
+    },
+    "retrieval_a_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "retrieval_a_k": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "1,5,10"
+    },
+    "retrieval_b_thresholds": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "{\"recall@5\": 0.8}"
+    },
+    "retrieval_b_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "retrieval_b_k": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "1,5,10"
+    }
+  },
+  "connect": {},
+  "nodes": {
+    "retrieval_a": {
+      "node": {
+        "name": "rag_retrieval_eval",
+        "version": "latest"
+      },
+      "input": {
+        "corpus": "corpus",
+        "queries": "queries",
+        "thresholds": "retrieval_a_thresholds",
+        "seed": "retrieval_a_seed",
+        "k": "retrieval_a_k"
+      },
+      "output": {
+        "retrieval": "retrieval_a",
+        "per_query": "per_query_a"
+      }
+    },
+    "retrieval_b": {
+      "node": {
+        "name": "rag_retrieval_eval_b",
+        "version": "latest"
+      },
+      "input": {
+        "corpus": "corpus",
+        "queries": "queries",
+        "thresholds": "retrieval_b_thresholds",
+        "seed": "retrieval_b_seed",
+        "k": "retrieval_b_k"
+      },
+      "output": {
+        "retrieval": "retrieval_b",
+        "per_query": "per_query_b"
+      }
+    }
+  }
+};
+
+workflow {
+  "name": "wf_llm_selection",
+  "input": {},
+  "output": {
+    "benchmark_a": {
+      "type": "file",
+      "format": "json"
+    },
+    "items_a": {
+      "type": "file",
+      "format": "any"
+    },
+    "benchmark_b": {
+      "type": "file",
+      "format": "json"
+    },
+    "items_b": {
+      "type": "file",
+      "format": "any"
+    }
+  },
+  "bind": {
+    "benchmark_a_thresholds": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "{\"accuracy\": 0.35}"
+    },
+    "benchmark_a_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "benchmark_a_split_glob": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "ARC-Easy/test-*.parquet"
+    },
+    "benchmark_a_limit": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "benchmark_b_thresholds": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "{\"accuracy\": 0.35}"
+    },
+    "benchmark_b_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "benchmark_b_split_glob": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "ARC-Easy/test-*.parquet"
+    },
+    "benchmark_b_limit": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    }
+  },
+  "connect": {},
+  "nodes": {
+    "benchmark_a": {
+      "node": {
+        "name": "llm_mc_benchmark",
+        "version": "latest"
+      },
+      "input": {
+        "thresholds": "benchmark_a_thresholds",
+        "seed": "benchmark_a_seed",
+        "split_glob": "benchmark_a_split_glob",
+        "limit": "benchmark_a_limit"
+      },
+      "output": {
+        "benchmark": "benchmark_a",
+        "predictions": "items_a"
+      }
+    },
+    "benchmark_b": {
+      "node": {
+        "name": "llm_mc_benchmark_b",
+        "version": "latest"
+      },
+      "input": {
+        "thresholds": "benchmark_b_thresholds",
+        "seed": "benchmark_b_seed",
+        "split_glob": "benchmark_b_split_glob",
+        "limit": "benchmark_b_limit"
+      },
+      "output": {
+        "benchmark": "benchmark_b",
+        "predictions": "items_b"
+      }
+    }
+  }
+};
+
+run {
+  "name": "run_text_classifier_selection",
+  "workflow": {
+    "name": "wf_text_classifier_selection",
+    "version": "latest"
+  }
+};
+
+run {
+  "name": "run_embedding_selection",
+  "workflow": {
+    "name": "wf_embedding_selection",
+    "version": "latest"
+  }
+};
+
+run {
+  "name": "run_llm_selection",
+  "workflow": {
+    "name": "wf_llm_selection",
+    "version": "latest"
+  }
+};

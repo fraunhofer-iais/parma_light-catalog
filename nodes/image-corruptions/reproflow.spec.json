@@ -1,0 +1,214 @@
+{
+  "schema_version": "reproflow.spec/0.1",
+  "generated": "DERIVED FILE - do not edit. Regenerate with `reproflow compile`.",
+  "plugin": {
+    "name": "rf-py",
+    "language": "python",
+    "version": "0.0.5"
+  },
+  "inputs": {
+    "pyproject.toml": "1ad8db1be1b441a019ed6c8247ebdc4669a96fcaf89292fef9402543647f3b5c",
+    "uv.lock": "cef4ea97c2c2689a023e57c051839ea3e91742b8407b5bbd8794270a6871fa60"
+  },
+  "project": {
+    "name": "image-corruptions",
+    "version": "0.1.0",
+    "description": "Corrupted copies of an image set at a given severity (noise, blur, brightness, contrast, JPEG)"
+  },
+  "environment": {
+    "python": "python312",
+    "nixpkgs": "nixos-25.11",
+    "scaffold": "uv",
+    "wrapper_cwd": "caller",
+    "dependencies": [
+      "numpy",
+      "pandas",
+      "pillow",
+      "pyarrow"
+    ],
+    "lock": {
+      "manager": "uv",
+      "file": "uv.lock",
+      "sha256": "cef4ea97c2c2689a023e57c051839ea3e91742b8407b5bbd8794270a6871fa60",
+      "packages": {
+        "numpy": "2.5.4",
+        "pandas": "3.1.1",
+        "pillow": "13.0.0",
+        "pyarrow": "26.0.1",
+        "python-dateutil": "4.0.0",
+        "tzdata": "2026.6"
+      }
+    }
+  },
+  "source": {
+    "layout": "roots",
+    "roots": [
+      "src"
+    ],
+    "boundary_files": [
+      "src/image_corruptions/__init__.py",
+      "src/image_corruptions/node.py",
+      "pyproject.toml",
+      "uv.lock"
+    ],
+    "digest": "584d873178ea085f4853bef04b845f8699b530e7e27862dfa207ab2534ba5e21"
+  },
+  "artifacts": {
+    "images": {
+      "kind": "dir",
+      "format": "images",
+      "fingerprint": "manifest"
+    },
+    "corrupted": {
+      "kind": "dir",
+      "format": "images",
+      "fingerprint": "manifest"
+    }
+  },
+  "nodes": {
+    "run": {
+      "run": "image_corruptions.node:main",
+      "summary": "Corrupted copies of an image set at a given severity (noise, blur, brightness, contrast, JPEG)",
+      "template": "dataset_preparation",
+      "profile": {
+        "level": "seeded",
+        "threads": "host",
+        "name": "reproflow/seeded",
+        "frameworks": [
+          "numpy"
+        ],
+        "env": {
+          "PYTHONHASHSEED": "0",
+          "RF_RUNTIME_FRAMEWORKS": "numpy",
+          "RF_RUNTIME_LEVEL": "seeded",
+          "RF_RUNTIME_PROFILE": "reproflow/seeded",
+          "RF_RUNTIME_THREADS": "host"
+        },
+        "in_process_report": false
+      },
+      "seed": {
+        "env": "RF_SEED",
+        "default": 0
+      },
+      "options": {
+        "env": [
+          "CORRUPTION",
+          "SEVERITY"
+        ]
+      },
+      "inputs": [
+        "images"
+      ],
+      "outputs": [
+        "corrupted"
+      ],
+      "bindings": {
+        "corrupted": {
+          "env": "CORRUPTED",
+          "default": "/data/out/corrupted"
+        },
+        "images": {
+          "env": "IMAGES",
+          "default": "/data/in/images"
+        }
+      },
+      "interface": {
+        "mode": "open",
+        "args": [],
+        "env": [
+          {
+            "name": "IMAGES",
+            "type": "file",
+            "reads": [
+              {
+                "artifact": "images"
+              }
+            ]
+          },
+          {
+            "name": "CORRUPTED",
+            "type": "file",
+            "writes": [
+              {
+                "artifact": "corrupted"
+              }
+            ]
+          },
+          {
+            "name": "RF_SEED",
+            "type": "int",
+            "role": "seed"
+          },
+          {
+            "name": "CORRUPTION",
+            "type": "str"
+          },
+          {
+            "name": "SEVERITY",
+            "type": "str"
+          }
+        ],
+        "files": {},
+        "streams": {
+          "stdin": "none",
+          "stdout": "log",
+          "stderr": "log"
+        }
+      },
+      "env": {
+        "PYTHONHASHSEED": "0",
+        "RF_RUNTIME_FRAMEWORKS": "numpy",
+        "RF_RUNTIME_LEVEL": "seeded",
+        "RF_RUNTIME_PROFILE": "reproflow/seeded",
+        "RF_RUNTIME_THREADS": "host",
+        "RF_SEED_DEFAULT": "0",
+        "RF_SEED_SOURCE": "env:RF_SEED"
+      },
+      "host_requirements": []
+    }
+  },
+  "default_node": "run",
+  "addons": {},
+  "origins": {
+    "/artifacts/corrupted": "pyproject.toml [tool.reproflow.artifacts.corrupted]",
+    "/artifacts/images": "pyproject.toml [tool.reproflow.artifacts.images]",
+    "/container/image": "derived: name:version-<digest of the rest of the spec>",
+    "/default_node": "default (first node)",
+    "/environment/dependencies": "pyproject.toml [project].dependencies",
+    "/environment/lock/manager": "inferred: uv.lock exists",
+    "/environment/lock/packages": "uv.lock (resolved by uv)",
+    "/environment/lock/sha256": "uv.lock (resolved by uv)",
+    "/environment/nixpkgs": "pyproject.toml [tool.reproflow].nixpkgs",
+    "/environment/python": "pyproject.toml [tool.reproflow].python",
+    "/environment/scaffold": "default (uv.lock present)",
+    "/environment/wrapper_cwd": "default (relative paths resolve against the caller's cwd)",
+    "/nodes/run/bindings/corrupted": "pyproject.toml [tool.reproflow.nodes.run].outputs.corrupted",
+    "/nodes/run/bindings/images": "pyproject.toml [tool.reproflow.nodes.run].inputs.images",
+    "/nodes/run/env": "derived: profile env + seed binding (baked into the node's wrapper)",
+    "/nodes/run/host_requirements": "derived from scaffold 'uv'",
+    "/nodes/run/interface": "derived: the older inputs/outputs, seed and options (open)",
+    "/nodes/run/options": "pyproject.toml [tool.reproflow.nodes.run].options",
+    "/nodes/run/profile/env": "rf-py profiles: level 'seeded' over numpy; python: PYTHONHASHSEED",
+    "/nodes/run/profile/frameworks": "detected in uv.lock",
+    "/nodes/run/profile/in_process_report": "derived: level 'seeded' has in-process actions; runtime addon not registered",
+    "/nodes/run/profile/level": "pyproject.toml [tool.reproflow.nodes.run].profile",
+    "/nodes/run/run": "pyproject.toml [tool.reproflow.nodes.run].run",
+    "/nodes/run/seed": "pyproject.toml [tool.reproflow.nodes.run].seed",
+    "/nodes/run/summary": "pyproject.toml [tool.reproflow.nodes.run].summary",
+    "/nodes/run/template": "pyproject.toml [tool.reproflow.nodes.run].template",
+    "/project/description": "pyproject.toml [project].description",
+    "/project/name": "pyproject.toml [project].name",
+    "/project/version": "pyproject.toml [project].version",
+    "/source/boundary_files": "source roots + pyproject.toml + uv.lock",
+    "/source/digest": "sha256 over (path, sha256) of boundary files",
+    "/source/roots": "inferred from [tool.hatch.build.targets.wheel].packages"
+  },
+  "container": {
+    "image": "image-corruptions:0.1.0-672ada0f1bfb",
+    "workdir": "/work",
+    "entrypoints": {
+      "run": "/bin/run"
+    }
+  },
+  "spec_digest": "422d01f09c4f9273e56d7f0094f4e914d4c7e70d6a9d902ef83ee28a33eeaea7"
+}

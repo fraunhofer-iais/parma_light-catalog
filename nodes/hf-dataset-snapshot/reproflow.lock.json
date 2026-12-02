@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "artifacts": {
+    "dataset": {
+      "source": "hf",
+      "type": "dataset",
+      "repo": "stanfordnlp/imdb",
+      "revision": "main",
+      "include": [
+        "plain_text/test-*"
+      ],
+      "exclude": [],
+      "commit": "e6281661ce1c48d982bc483cf8a173c1bbeb5d31",
+      "gated": false,
+      "files": [
+        {
+          "path": "plain_text/test-00000-of-00001.parquet",
+          "size": 20470363,
+          "sha256": "b52e26e2f872d282ffac460bf9770b25ac6f102cda0e6ca7158df98c94e8b3da"
+        }
+      ]
+    }
+  }
+}

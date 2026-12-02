@@ -1,0 +1,426 @@
+{
+  "schema_version": "reproflow.spec/0.1",
+  "generated": "DERIVED FILE - do not edit. Regenerate with `reproflow compile`.",
+  "plugin": {
+    "name": "rf-py",
+    "language": "python",
+    "version": "0.0.5"
+  },
+  "inputs": {
+    "pyproject.toml": "1f10b89ba44a1deeae57c08b001e2bdcc67793b6915c5957d6c6a499f7d4f67b",
+    "uv.lock": "48b86e4ca7a11c59122dee30a8cca4151d90efd57ef56469f34a318522e21b0a",
+    "reproflow.lock.json": "f5a9d99a4b30274ac66878e73ed3c29befe7446cf978d9ab77dde396137f8401"
+  },
+  "project": {
+    "name": "rag-retrieval-eval",
+    "version": "0.1.0",
+    "description": "Retrieval quality of a pinned embedding model: recall@k, MRR, nDCG@10 on judged queries"
+  },
+  "environment": {
+    "python": "python312",
+    "nixpkgs": "nixos-25.11",
+    "scaffold": "uv-torch",
+    "wrapper_cwd": "caller",
+    "dependencies": [
+      "torch==2.9.1",
+      "pandas",
+      "pyarrow",
+      "sentence-transformers"
+    ],
+    "lock": {
+      "manager": "uv",
+      "file": "uv.lock",
+      "sha256": "48b86e4ca7a11c59122dee30a8cca4151d90efd57ef56469f34a318522e21b0a",
+      "packages": {
+        "annotated-doc": "0.0.5",
+        "anyio": "4.16.0",
+        "click": "8.5.1",
+        "cloudpickle": "3.1.2",
+        "colorama": "0.4.6",
+        "filelock": "4.2.9",
+        "fsspec": "2026.9.0",
+        "h11": "0.16.0",
+        "hf-xet": "1.8.0",
+        "httpcore2": "2.16.0",
+        "httpx2": "2.16.0",
+        "httpx2-jsfetch": "1.0",
+        "huggingface-hub": "2.4.0",
+        "idna": "3.20",
+        "jinja2": "3.1.6",
+        "joblib": "1.6.0",
+        "markdown-it-py": "4.2.0",
+        "markupsafe": "3.0.4",
+        "mdurl": "0.1.2",
+        "mpmath": "1.3.0",
+        "narwhals": "2.28.0",
+        "networkx": "3.7",
+        "numpy": "2.5.4",
+        "packaging": "26.3",
+        "pandas": "3.1.1",
+        "pyarrow": "26.0.1",
+        "pygments": "2.21.0",
+        "python-dateutil": "4.0.0",
+        "pyyaml": "6.0.3",
+        "regex": "2026.11.7",
+        "rich": "15.0.0",
+        "safetensors": "0.8.0",
+        "scikit-learn": "1.9.1",
+        "scipy": "1.18.1",
+        "sentence-transformers": "6.2.0",
+        "setuptools": "84.2.1",
+        "shellingham": "1.5.4",
+        "sympy": "1.14.0",
+        "threadpoolctl": "3.8.0",
+        "tokenizers": "0.23.3",
+        "torch": [
+          "2.9.1",
+          "2.9.1+cpu"
+        ],
+        "tqdm": "4.70.1",
+        "transformers": "5.22.2",
+        "truststore": "0.10.5",
+        "typer": "0.28.0",
+        "typing-extensions": "4.16.0",
+        "tzdata": "2026.6"
+      }
+    },
+    "torch_extensions": [
+      "apex",
+      "auto-gptq",
+      "causal-conv1d",
+      "ctcdecode",
+      "deepspeed",
+      "detectron2",
+      "fairscale",
+      "fairseq",
+      "flash-attn",
+      "gptqmodel",
+      "mamba-ssm",
+      "minkowskiengine",
+      "mmcv",
+      "natten",
+      "pytorch3d",
+      "torch-cluster",
+      "torch-scatter",
+      "torch-sparse",
+      "torch-spline-conv",
+      "xformers"
+    ],
+    "cuda_archs": "7.0;8.0;8.6;8.9;9.0"
+  },
+  "source": {
+    "layout": "roots",
+    "roots": [
+      "src"
+    ],
+    "boundary_files": [
+      "src/rag_retrieval_eval/__init__.py",
+      "src/rag_retrieval_eval/node.py",
+      "pyproject.toml",
+      "uv.lock"
+    ],
+    "digest": "1b6f2e759fd989c52f938b49a9a591d18ff919f2d1d9aa40b7a9e9cbf3767035"
+  },
+  "artifacts": {
+    "corpus": {
+      "kind": "file",
+      "format": "parquet",
+      "fingerprint": "sha256"
+    },
+    "queries": {
+      "kind": "file",
+      "format": "parquet",
+      "fingerprint": "sha256"
+    },
+    "retrieval": {
+      "kind": "file",
+      "format": "json",
+      "fingerprint": "canonical_json"
+    },
+    "per_query": {
+      "kind": "file",
+      "format": "parquet",
+      "fingerprint": "sha256"
+    },
+    "embedding_model": {
+      "kind": "dir",
+      "format": null,
+      "fingerprint": "source",
+      "source": {
+        "type": "hf",
+        "repo_type": "model",
+        "repo": "sentence-transformers/all-MiniLM-L6-v2",
+        "revision": "main",
+        "store": true,
+        "env": "EMBEDDING_MODEL_DIR",
+        "commit": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "ref": "hf:sentence-transformers/all-MiniLM-L6-v2@1110a24",
+        "digest": "sha256:9cf8ce8fba6ff86a0dc9fe957dcc2e8f80b7388bbc797e4dc4fa7dca0647be91",
+        "files": [
+          {
+            "path": "1_Pooling/config.json",
+            "size": 190,
+            "sha256": "4be450dde3b0273bb9787637cfbd28fe04a7ba6ab9d36ac48e92b11e350ffc23"
+          },
+          {
+            "path": "config.json",
+            "size": 612,
+            "sha256": "953f9c0d463486b10a6871cc2fd59f223b2c70184f49815e7efbcab5d8908b41"
+          },
+          {
+            "path": "config_sentence_transformers.json",
+            "size": 116,
+            "sha256": "061ca9d39661d6c6d6de5ba27f79a1cd5770ea247f8d46412a68a498dc5ac9f3"
+          },
+          {
+            "path": "data_config.json",
+            "size": 39265,
+            "sha256": "32edcb108fc2516b920734a862ae0692bcae1c5d45d5f8d972cb0d53434a4c54"
+          },
+          {
+            "path": "model.safetensors",
+            "size": 90868376,
+            "sha256": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db"
+          },
+          {
+            "path": "modules.json",
+            "size": 349,
+            "sha256": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf"
+          },
+          {
+            "path": "sentence_bert_config.json",
+            "size": 53,
+            "sha256": "fc1993fde0a95c24ec6c022539d41cf6e2f7c9721e5415d6fb6897472a9cd4b7"
+          },
+          {
+            "path": "special_tokens_map.json",
+            "size": 112,
+            "sha256": "303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3"
+          },
+          {
+            "path": "tokenizer.json",
+            "size": 466247,
+            "sha256": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037"
+          },
+          {
+            "path": "tokenizer_config.json",
+            "size": 350,
+            "sha256": "acb92769e8195aabd29b7b2137a9e6d6e25c476a4f15aa4355c233426c61576b"
+          },
+          {
+            "path": "vocab.txt",
+            "size": 231508,
+            "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+          }
+        ]
+      }
+    }
+  },
+  "nodes": {
+    "run": {
+      "run": "rag_retrieval_eval.node:main",
+      "summary": "Retrieval quality of a pinned embedding model: recall@k, MRR, nDCG@10 on judged queries",
+      "template": "pytorch_inference",
+      "profile": {
+        "level": "serial",
+        "threads": 1,
+        "name": "reproflow/serial",
+        "frameworks": [
+          "numpy",
+          "sklearn",
+          "torch",
+          "transformers"
+        ],
+        "env": {
+          "BLIS_NUM_THREADS": "1",
+          "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+          "MKL_NUM_THREADS": "1",
+          "NUMEXPR_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "RF_RUNTIME_FRAMEWORKS": "numpy,sklearn,torch,transformers",
+          "RF_RUNTIME_LEVEL": "serial",
+          "RF_RUNTIME_PROFILE": "reproflow/serial",
+          "RF_RUNTIME_THREADS": "1",
+          "VECLIB_MAXIMUM_THREADS": "1"
+        },
+        "in_process_report": false
+      },
+      "seed": {
+        "env": "RF_SEED",
+        "default": 0
+      },
+      "options": {
+        "env": [
+          "K",
+          "THRESHOLDS"
+        ]
+      },
+      "inputs": [
+        "corpus",
+        "queries",
+        "embedding_model"
+      ],
+      "outputs": [
+        "retrieval",
+        "per_query"
+      ],
+      "bindings": {
+        "corpus": {
+          "env": "CORPUS",
+          "default": "/data/in/corpus.parquet"
+        },
+        "per_query": {
+          "env": "PER_QUERY",
+          "default": "/data/out/per_query.parquet"
+        },
+        "queries": {
+          "env": "QUERIES",
+          "default": "/data/in/queries.parquet"
+        },
+        "retrieval": {
+          "env": "RETRIEVAL",
+          "default": "/data/out/retrieval.json"
+        }
+      },
+      "interface": {
+        "mode": "open",
+        "args": [],
+        "env": [
+          {
+            "name": "CORPUS",
+            "type": "file",
+            "reads": [
+              {
+                "artifact": "corpus"
+              }
+            ]
+          },
+          {
+            "name": "QUERIES",
+            "type": "file",
+            "reads": [
+              {
+                "artifact": "queries"
+              }
+            ]
+          },
+          {
+            "name": "RETRIEVAL",
+            "type": "file",
+            "writes": [
+              {
+                "artifact": "retrieval"
+              }
+            ]
+          },
+          {
+            "name": "PER_QUERY",
+            "type": "file",
+            "writes": [
+              {
+                "artifact": "per_query"
+              }
+            ]
+          },
+          {
+            "name": "RF_SEED",
+            "type": "int",
+            "role": "seed"
+          },
+          {
+            "name": "K",
+            "type": "str"
+          },
+          {
+            "name": "THRESHOLDS",
+            "type": "str"
+          }
+        ],
+        "files": {},
+        "streams": {
+          "stdin": "none",
+          "stdout": "log",
+          "stderr": "log"
+        }
+      },
+      "env": {
+        "BLIS_NUM_THREADS": "1",
+        "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+        "HF_DATASETS_OFFLINE": "1",
+        "HF_HUB_OFFLINE": "1",
+        "MKL_NUM_THREADS": "1",
+        "NUMEXPR_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "PYTHONHASHSEED": "0",
+        "RF_RUNTIME_FRAMEWORKS": "numpy,sklearn,torch,transformers",
+        "RF_RUNTIME_LEVEL": "serial",
+        "RF_RUNTIME_PROFILE": "reproflow/serial",
+        "RF_RUNTIME_THREADS": "1",
+        "RF_SEED_DEFAULT": "0",
+        "RF_SEED_SOURCE": "env:RF_SEED",
+        "TRANSFORMERS_OFFLINE": "1",
+        "VECLIB_MAXIMUM_THREADS": "1"
+      },
+      "host_requirements": []
+    }
+  },
+  "default_node": "run",
+  "addons": {},
+  "origins": {
+    "/artifacts/corpus": "pyproject.toml [tool.reproflow.artifacts.corpus]",
+    "/artifacts/embedding_model": "pyproject.toml [tool.reproflow.artifacts.embedding_model]",
+    "/artifacts/embedding_model/source": "reproflow.lock.json (rfpy lock)",
+    "/artifacts/per_query": "pyproject.toml [tool.reproflow.artifacts.per_query]",
+    "/artifacts/queries": "pyproject.toml [tool.reproflow.artifacts.queries]",
+    "/artifacts/retrieval": "pyproject.toml [tool.reproflow.artifacts.retrieval]",
+    "/container/image": "derived: name:version-<digest of the rest of the spec>",
+    "/container/shm_size": "derived: frameworks that hand data over shared memory (rfpy profiles.CONTAINER_SHM)",
+    "/default_node": "default (first node)",
+    "/environment/cuda_archs": "default (V100 (7.0) to H100 (9.0))",
+    "/environment/dependencies": "pyproject.toml [project].dependencies",
+    "/environment/lock/manager": "inferred: uv.lock exists",
+    "/environment/lock/packages": "uv.lock (resolved by uv)",
+    "/environment/lock/sha256": "uv.lock (resolved by uv)",
+    "/environment/nixpkgs": "pyproject.toml [tool.reproflow].nixpkgs",
+    "/environment/python": "pyproject.toml [tool.reproflow].python",
+    "/environment/scaffold": "pyproject.toml [tool.reproflow].scaffold",
+    "/environment/torch_extensions": "rf-py's known torch extensions",
+    "/environment/wrapper_cwd": "default (relative paths resolve against the caller's cwd)",
+    "/nodes/run/bindings/corpus": "pyproject.toml [tool.reproflow.nodes.run].inputs.corpus",
+    "/nodes/run/bindings/per_query": "pyproject.toml [tool.reproflow.nodes.run].outputs.per_query",
+    "/nodes/run/bindings/queries": "pyproject.toml [tool.reproflow.nodes.run].inputs.queries",
+    "/nodes/run/bindings/retrieval": "pyproject.toml [tool.reproflow.nodes.run].outputs.retrieval",
+    "/nodes/run/env": "derived: profile env + seed binding (baked into the node's wrapper) + Hugging Face offline (the node reads pinned remote artifacts)",
+    "/nodes/run/host_requirements": "derived from scaffold 'uv-torch'",
+    "/nodes/run/interface": "derived: the older inputs/outputs, seed and options (open)",
+    "/nodes/run/options": "pyproject.toml [tool.reproflow.nodes.run].options",
+    "/nodes/run/profile/env": "rf-py profiles: level 'serial' over numpy, sklearn, torch, transformers; python: PYTHONHASHSEED; numpy: OMP_NUM_THREADS, OPENBLAS_NUM_THREADS, MKL_NUM_THREADS, VECLIB_MAXIMUM_THREADS, NUMEXPR_NUM_THREADS, BLIS_NUM_THREADS; torch: CUBLAS_WORKSPACE_CONFIG",
+    "/nodes/run/profile/frameworks": "detected in uv.lock",
+    "/nodes/run/profile/in_process_report": "derived: level 'serial' has in-process actions; runtime addon not registered",
+    "/nodes/run/profile/level": "pyproject.toml [tool.reproflow.nodes.run].profile",
+    "/nodes/run/run": "pyproject.toml [tool.reproflow.nodes.run].run",
+    "/nodes/run/seed": "pyproject.toml [tool.reproflow.nodes.run].seed",
+    "/nodes/run/summary": "pyproject.toml [tool.reproflow.nodes.run].summary",
+    "/nodes/run/template": "pyproject.toml [tool.reproflow.nodes.run].template",
+    "/project/description": "pyproject.toml [project].description",
+    "/project/name": "pyproject.toml [project].name",
+    "/project/version": "pyproject.toml [project].version",
+    "/source/boundary_files": "source roots + pyproject.toml + uv.lock",
+    "/source/digest": "sha256 over (path, sha256) of boundary files",
+    "/source/roots": "inferred from [tool.hatch.build.targets.wheel].packages"
+  },
+  "container": {
+    "image": "rag-retrieval-eval:0.1.0-9a1b36166ed7",
+    "workdir": "/work",
+    "entrypoints": {
+      "run": "/bin/run"
+    },
+    "shm_size": {
+      "run": "1g"
+    }
+  },
+  "spec_digest": "1922ac1884a7b88ff1276d9580f2fd9ead9f952af1208330a4949a1ddf6b0a1d"
+}

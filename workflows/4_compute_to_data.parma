@@ -1,0 +1,251 @@
+data {
+  "name": "site_data",
+  "type": "file",
+  "format": "any",
+  "storage": "extern",
+  "hash": "true",
+  "user_path": "testdata/credit/test.parquet"
+};
+
+data {
+  "name": "credit_reference",
+  "type": "file",
+  "format": "any",
+  "storage": "platform",
+  "hash": "true",
+  "user_path": "testdata/credit/train.parquet"
+};
+
+data {
+  "name": "credit_schema",
+  "type": "file",
+  "format": "json",
+  "storage": "platform",
+  "hash": "true",
+  "user_path": "testdata/credit/schema.json"
+};
+
+data {
+  "name": "central_model",
+  "type": "file",
+  "format": "json",
+  "storage": "platform",
+  "hash": "true",
+  "user_path": "testdata/credit/central_model.json"
+};
+
+workflow {
+  "name": "wf_site_evaluation",
+  "input": {},
+  "output": {
+    "site_validation": {
+      "type": "file",
+      "format": "json"
+    },
+    "site_statistics": {
+      "type": "file",
+      "format": "json"
+    },
+    "site_metrics": {
+      "type": "file",
+      "format": "json"
+    }
+  },
+  "bind": {
+    "site_data": {
+      "type": "file",
+      "format": "any",
+      "data": {
+        "name": "site_data",
+        "version": "latest"
+      }
+    },
+    "reference": {
+      "type": "file",
+      "format": "any",
+      "data": {
+        "name": "credit_reference",
+        "version": "latest"
+      }
+    },
+    "schema": {
+      "type": "file",
+      "format": "any",
+      "data": {
+        "name": "credit_schema",
+        "version": "latest"
+      }
+    },
+    "central_model": {
+      "type": "file",
+      "format": "any",
+      "data": {
+        "name": "central_model",
+        "version": "latest"
+      }
+    },
+    "validate_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "validate_max_missing_fraction": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0.05"
+    },
+    "validate_drift_psi_max": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0.2"
+    },
+    "statistics_k_min": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "20"
+    },
+    "statistics_group_by": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "credit_lines"
+    },
+    "statistics_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "statistics_columns": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": ""
+    },
+    "statistics_bins": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "10"
+    },
+    "predict_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "predict_target": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "label"
+    },
+    "predict_id_column": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "id"
+    },
+    "predict_threshold": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0.5"
+    },
+    "metrics_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "metrics_thresholds": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": ""
+    },
+    "metrics_check_on": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "estimate"
+    },
+    "metrics_bootstrap": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "2000"
+    }
+  },
+  "connect": {
+    "predictions": {
+      "type": "file",
+      "format": "any"
+    }
+  },
+  "nodes": {
+    "validate": {
+      "node": {
+        "name": "tabular_data_validation",
+        "version": "latest"
+      },
+      "input": {
+        "data": "site_data",
+        "reference": "reference",
+        "schema": "schema",
+        "seed": "validate_seed",
+        "max_missing_fraction": "validate_max_missing_fraction",
+        "drift_psi_max": "validate_drift_psi_max"
+      },
+      "output": {
+        "report": "site_validation"
+      }
+    },
+    "statistics": {
+      "node": {
+        "name": "site_statistics",
+        "version": "latest"
+      },
+      "input": {
+        "data": "site_data",
+        "k_min": "statistics_k_min",
+        "group_by": "statistics_group_by",
+        "seed": "statistics_seed",
+        "columns": "statistics_columns",
+        "bins": "statistics_bins"
+      },
+      "output": {
+        "statistics": "site_statistics"
+      }
+    },
+    "predict": {
+      "node": {
+        "name": "xgboost_predict",
+        "version": "latest"
+      },
+      "input": {
+        "model": "central_model",
+        "data": "site_data",
+        "seed": "predict_seed",
+        "target": "predict_target",
+        "id_column": "predict_id_column",
+        "threshold": "predict_threshold"
+      },
+      "output": {
+        "predictions": "predictions"
+      }
+    },
+    "metrics": {
+      "node": {
+        "name": "classification_metrics",
+        "version": "latest"
+      },
+      "input": {
+        "predictions": "predictions",
+        "seed": "metrics_seed",
+        "thresholds": "metrics_thresholds",
+        "check_on": "metrics_check_on",
+        "bootstrap": "metrics_bootstrap"
+      },
+      "output": {
+        "metrics": "site_metrics"
+      }
+    }
+  }
+};
+
+run {
+  "name": "run_site_evaluation",
+  "workflow": {
+    "name": "wf_site_evaluation",
+    "version": "latest"
+  }
+};

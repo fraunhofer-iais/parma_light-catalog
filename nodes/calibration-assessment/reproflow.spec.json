@@ -1,0 +1,255 @@
+{
+  "schema_version": "reproflow.spec/0.1",
+  "generated": "DERIVED FILE - do not edit. Regenerate with `reproflow compile`.",
+  "plugin": {
+    "name": "rf-py",
+    "language": "python",
+    "version": "0.0.5"
+  },
+  "inputs": {
+    "pyproject.toml": "a884362ec6433e7101f9824d99734209bac4fbd67b455d59d10810c56b306ed1",
+    "uv.lock": "1f959f220d326ea61547c51bc065cf1a641b59b0d99fb6e26cdb5bd253261d6e"
+  },
+  "project": {
+    "name": "calibration-assessment",
+    "version": "0.1.0",
+    "description": "Calibration of predicted probabilities: ECE, MCE, Brier score, reliability diagram"
+  },
+  "environment": {
+    "python": "python312",
+    "nixpkgs": "nixos-25.11",
+    "scaffold": "uv",
+    "wrapper_cwd": "caller",
+    "dependencies": [
+      "matplotlib",
+      "numpy",
+      "pandas",
+      "pyarrow"
+    ],
+    "lock": {
+      "manager": "uv",
+      "file": "uv.lock",
+      "sha256": "1f959f220d326ea61547c51bc065cf1a641b59b0d99fb6e26cdb5bd253261d6e",
+      "packages": {
+        "contourpy": "1.4.0",
+        "cycler": "0.12.1",
+        "fonttools": "4.68.0",
+        "kiwisolver": "1.5.1",
+        "matplotlib": "3.11.2",
+        "numpy": "2.5.4",
+        "packaging": "26.3",
+        "pandas": "3.1.1",
+        "pillow": "13.0.0",
+        "pyarrow": "26.0.1",
+        "pyparsing": "3.3.3",
+        "python-dateutil": "4.0.0",
+        "tzdata": "2026.6"
+      }
+    }
+  },
+  "source": {
+    "layout": "roots",
+    "roots": [
+      "src"
+    ],
+    "boundary_files": [
+      "src/calibration_assessment/__init__.py",
+      "src/calibration_assessment/node.py",
+      "pyproject.toml",
+      "uv.lock"
+    ],
+    "digest": "b11874b089ed62a535bf1d4679b26f3d29365ea4397a9dd7744b129e994150a4"
+  },
+  "artifacts": {
+    "predictions": {
+      "kind": "file",
+      "format": "parquet",
+      "fingerprint": "sha256"
+    },
+    "calibration": {
+      "kind": "file",
+      "format": "json",
+      "fingerprint": "canonical_json"
+    },
+    "reliability_plot": {
+      "kind": "file",
+      "format": "png",
+      "fingerprint": "sha256"
+    }
+  },
+  "nodes": {
+    "run": {
+      "run": "calibration_assessment.node:main",
+      "summary": "Calibration of predicted probabilities: ECE, MCE, Brier score, reliability diagram",
+      "template": "sklearn_inference",
+      "profile": {
+        "level": "serial",
+        "threads": 1,
+        "name": "reproflow/serial",
+        "frameworks": [
+          "numpy"
+        ],
+        "env": {
+          "BLIS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "NUMEXPR_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "RF_RUNTIME_FRAMEWORKS": "numpy",
+          "RF_RUNTIME_LEVEL": "serial",
+          "RF_RUNTIME_PROFILE": "reproflow/serial",
+          "RF_RUNTIME_THREADS": "1",
+          "VECLIB_MAXIMUM_THREADS": "1"
+        },
+        "in_process_report": false
+      },
+      "seed": {
+        "env": "RF_SEED",
+        "default": 0
+      },
+      "options": {
+        "env": [
+          "BINS",
+          "ECE_MAX"
+        ]
+      },
+      "inputs": [
+        "predictions"
+      ],
+      "outputs": [
+        "calibration",
+        "reliability_plot"
+      ],
+      "bindings": {
+        "calibration": {
+          "env": "CALIBRATION",
+          "default": "/data/out/calibration.json"
+        },
+        "predictions": {
+          "env": "PREDICTIONS",
+          "default": "/data/in/predictions.parquet"
+        },
+        "reliability_plot": {
+          "env": "RELIABILITY_PLOT",
+          "default": "/data/out/reliability.png"
+        }
+      },
+      "interface": {
+        "mode": "open",
+        "args": [],
+        "env": [
+          {
+            "name": "PREDICTIONS",
+            "type": "file",
+            "reads": [
+              {
+                "artifact": "predictions"
+              }
+            ]
+          },
+          {
+            "name": "CALIBRATION",
+            "type": "file",
+            "writes": [
+              {
+                "artifact": "calibration"
+              }
+            ]
+          },
+          {
+            "name": "RELIABILITY_PLOT",
+            "type": "file",
+            "writes": [
+              {
+                "artifact": "reliability_plot"
+              }
+            ]
+          },
+          {
+            "name": "BINS",
+            "type": "str"
+          },
+          {
+            "name": "ECE_MAX",
+            "type": "str"
+          },
+          {
+            "name": "RF_SEED",
+            "type": "int",
+            "role": "seed",
+            "default": 0
+          }
+        ],
+        "files": {},
+        "streams": {
+          "stdin": "none",
+          "stdout": "log",
+          "stderr": "log"
+        }
+      },
+      "env": {
+        "BLIS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "NUMEXPR_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "PYTHONHASHSEED": "0",
+        "RF_RUNTIME_FRAMEWORKS": "numpy",
+        "RF_RUNTIME_LEVEL": "serial",
+        "RF_RUNTIME_PROFILE": "reproflow/serial",
+        "RF_RUNTIME_THREADS": "1",
+        "RF_SEED_DEFAULT": "0",
+        "RF_SEED_SOURCE": "env:RF_SEED",
+        "VECLIB_MAXIMUM_THREADS": "1"
+      },
+      "host_requirements": []
+    }
+  },
+  "default_node": "run",
+  "addons": {},
+  "origins": {
+    "/artifacts/calibration": "pyproject.toml [tool.reproflow.artifacts.calibration]",
+    "/artifacts/predictions": "pyproject.toml [tool.reproflow.artifacts.predictions]",
+    "/artifacts/reliability_plot": "pyproject.toml [tool.reproflow.artifacts.reliability_plot]",
+    "/container/image": "derived: name:version-<digest of the rest of the spec>",
+    "/default_node": "default (first node)",
+    "/environment/dependencies": "pyproject.toml [project].dependencies",
+    "/environment/lock/manager": "inferred: uv.lock exists",
+    "/environment/lock/packages": "uv.lock (resolved by uv)",
+    "/environment/lock/sha256": "uv.lock (resolved by uv)",
+    "/environment/nixpkgs": "pyproject.toml [tool.reproflow].nixpkgs",
+    "/environment/python": "pyproject.toml [tool.reproflow].python",
+    "/environment/scaffold": "default (uv.lock present)",
+    "/environment/wrapper_cwd": "default (relative paths resolve against the caller's cwd)",
+    "/nodes/run/bindings/calibration": "pyproject.toml [tool.reproflow.nodes.run].outputs.calibration",
+    "/nodes/run/bindings/predictions": "pyproject.toml [tool.reproflow.nodes.run].inputs.predictions",
+    "/nodes/run/bindings/reliability_plot": "pyproject.toml [tool.reproflow.nodes.run].outputs.reliability_plot",
+    "/nodes/run/env": "derived: profile env + seed binding (baked into the node's wrapper)",
+    "/nodes/run/host_requirements": "derived from scaffold 'uv'",
+    "/nodes/run/interface": "derived: the older inputs/outputs, seed and options (open); seed variable from the profile",
+    "/nodes/run/options": "pyproject.toml [tool.reproflow.nodes.run].options",
+    "/nodes/run/profile/env": "rf-py profiles: level 'serial' over numpy; python: PYTHONHASHSEED; numpy: OMP_NUM_THREADS, OPENBLAS_NUM_THREADS, MKL_NUM_THREADS, VECLIB_MAXIMUM_THREADS, NUMEXPR_NUM_THREADS, BLIS_NUM_THREADS",
+    "/nodes/run/profile/frameworks": "detected in uv.lock",
+    "/nodes/run/profile/in_process_report": "derived: level 'serial' has in-process actions; runtime addon not registered",
+    "/nodes/run/profile/level": "pyproject.toml [tool.reproflow.nodes.run].profile",
+    "/nodes/run/run": "pyproject.toml [tool.reproflow.nodes.run].run",
+    "/nodes/run/seed": "default for profile 'serial' (env RF_SEED, default 0)",
+    "/nodes/run/summary": "pyproject.toml [tool.reproflow.nodes.run].summary",
+    "/nodes/run/template": "pyproject.toml [tool.reproflow.nodes.run].template",
+    "/project/description": "pyproject.toml [project].description",
+    "/project/name": "pyproject.toml [project].name",
+    "/project/version": "pyproject.toml [project].version",
+    "/source/boundary_files": "source roots + pyproject.toml + uv.lock",
+    "/source/digest": "sha256 over (path, sha256) of boundary files",
+    "/source/roots": "inferred from [tool.hatch.build.targets.wheel].packages"
+  },
+  "container": {
+    "image": "calibration-assessment:0.1.0-ea51a0bc98b3",
+    "workdir": "/work",
+    "entrypoints": {
+      "run": "/bin/run"
+    }
+  },
+  "spec_digest": "e337b13a3ce8dc3e2fa2ba52780eea0681f210aedbda3127587b52dbede44514"
+}

@@ -1,0 +1,32 @@
+[project]
+name = "xgboost-train"
+version = "0.1.0"
+description = "Train an XGBoost classifier on a tabular training table"
+requires-python = ">=3.12,<3.13"
+dependencies = ["numpy", "pandas", "pyarrow", "xgboost-cpu"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/xgboost_train"]
+
+[tool.reproflow]
+nixpkgs = "nixos-25.11"
+python = "python312"
+
+[tool.reproflow.nodes.run]
+run = "xgboost_train.node:main"
+summary = "Train an XGBoost classifier on a tabular training table"
+template = "sklearn_training"
+profile = "serial"
+seed = { env = "RF_SEED", default = 0 }
+options = { env = ["TARGET", "ID_COLUMN", "NUM_ROUNDS", "XGB_PARAMS"] }
+inputs = { train = { env = "TRAIN", default = "/data/in/train.parquet" } }
+outputs = { model = { env = "MODEL", default = "/data/out/model.json" }, training_summary = { env = "SUMMARY", default = "/data/out/training_summary.json" } }
+
+[tool.reproflow.artifacts]
+train = { kind = "file", format = "parquet", fingerprint = "sha256" }
+model = { kind = "file", format = "json", fingerprint = "sha256" }
+training_summary = { kind = "file", format = "json", fingerprint = "canonical_json" }

@@ -1,0 +1,322 @@
+{
+  "schema_version": "reproflow.spec/0.1",
+  "generated": "DERIVED FILE - do not edit. Regenerate with `reproflow compile`.",
+  "plugin": {
+    "name": "rf-py",
+    "language": "python",
+    "version": "0.0.5"
+  },
+  "inputs": {
+    "pyproject.toml": "c589c35f586018ad50190172106abea74a17ddce6414bec1802a0b38412c2e61",
+    "uv.lock": "b61bcf1022e75e8dc49bea94679636e87ed2a8e616d8de06aa50cfa9549c4c7f"
+  },
+  "project": {
+    "name": "text-classifier-predict",
+    "version": "0.1.0",
+    "description": "Text classification with a model handed in as a channel (e.g. from text-classifier-train) into the predictions schema"
+  },
+  "environment": {
+    "python": "python312",
+    "nixpkgs": "nixos-25.11",
+    "scaffold": "uv-torch",
+    "wrapper_cwd": "caller",
+    "dependencies": [
+      "torch==2.9.1",
+      "pandas",
+      "pyarrow",
+      "transformers"
+    ],
+    "lock": {
+      "manager": "uv",
+      "file": "uv.lock",
+      "sha256": "b61bcf1022e75e8dc49bea94679636e87ed2a8e616d8de06aa50cfa9549c4c7f",
+      "packages": {
+        "annotated-doc": "0.0.5",
+        "anyio": "4.16.0",
+        "click": "8.5.1",
+        "colorama": "0.4.6",
+        "filelock": "4.2.9",
+        "fsspec": "2026.9.0",
+        "h11": "0.16.0",
+        "hf-xet": "1.8.0",
+        "httpcore2": "2.16.0",
+        "httpx2": "2.16.0",
+        "httpx2-jsfetch": "1.0",
+        "huggingface-hub": "2.4.0",
+        "idna": "3.20",
+        "jinja2": "3.1.6",
+        "markdown-it-py": "4.2.0",
+        "markupsafe": "3.0.4",
+        "mdurl": "0.1.2",
+        "mpmath": "1.3.0",
+        "networkx": "3.7",
+        "numpy": "2.5.4",
+        "packaging": "26.3",
+        "pandas": "3.1.1",
+        "pyarrow": "26.0.1",
+        "pygments": "2.21.0",
+        "python-dateutil": "4.0.0",
+        "pyyaml": "6.0.3",
+        "regex": "2026.11.7",
+        "rich": "15.0.0",
+        "safetensors": "0.8.0",
+        "setuptools": "84.2.1",
+        "shellingham": "1.5.4",
+        "sympy": "1.14.0",
+        "tokenizers": "0.23.3",
+        "torch": [
+          "2.9.1",
+          "2.9.1+cpu"
+        ],
+        "tqdm": "4.70.1",
+        "transformers": "5.22.2",
+        "truststore": "0.10.5",
+        "typer": "0.28.0",
+        "typing-extensions": "4.16.0",
+        "tzdata": "2026.6"
+      }
+    },
+    "torch_extensions": [
+      "apex",
+      "auto-gptq",
+      "causal-conv1d",
+      "ctcdecode",
+      "deepspeed",
+      "detectron2",
+      "fairscale",
+      "fairseq",
+      "flash-attn",
+      "gptqmodel",
+      "mamba-ssm",
+      "minkowskiengine",
+      "mmcv",
+      "natten",
+      "pytorch3d",
+      "torch-cluster",
+      "torch-scatter",
+      "torch-sparse",
+      "torch-spline-conv",
+      "xformers"
+    ],
+    "cuda_archs": "7.0;8.0;8.6;8.9;9.0"
+  },
+  "source": {
+    "layout": "roots",
+    "roots": [
+      "src"
+    ],
+    "boundary_files": [
+      "src/text_classifier_predict/__init__.py",
+      "src/text_classifier_predict/node.py",
+      "pyproject.toml",
+      "uv.lock"
+    ],
+    "digest": "11e22d0b06319cc78018e14090a6b9badce15b340349056eea8f67fec73c17e0"
+  },
+  "artifacts": {
+    "model": {
+      "kind": "dir",
+      "format": null,
+      "fingerprint": "sha256"
+    },
+    "data": {
+      "kind": "file",
+      "format": "parquet",
+      "fingerprint": "sha256"
+    },
+    "predictions": {
+      "kind": "file",
+      "format": "parquet",
+      "fingerprint": "sha256"
+    }
+  },
+  "nodes": {
+    "run": {
+      "run": "text_classifier_predict.node:main",
+      "summary": "Text classification with a model handed in as a channel (e.g. from text-classifier-train) into the predictions schema",
+      "template": "pytorch_inference",
+      "profile": {
+        "level": "serial",
+        "threads": 1,
+        "name": "reproflow/serial",
+        "frameworks": [
+          "numpy",
+          "torch",
+          "transformers"
+        ],
+        "env": {
+          "BLIS_NUM_THREADS": "1",
+          "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+          "MKL_NUM_THREADS": "1",
+          "NUMEXPR_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "RF_RUNTIME_FRAMEWORKS": "numpy,torch,transformers",
+          "RF_RUNTIME_LEVEL": "serial",
+          "RF_RUNTIME_PROFILE": "reproflow/serial",
+          "RF_RUNTIME_THREADS": "1",
+          "VECLIB_MAXIMUM_THREADS": "1"
+        },
+        "in_process_report": false
+      },
+      "seed": {
+        "env": "RF_SEED",
+        "default": 0
+      },
+      "options": {
+        "env": [
+          "BATCH_SIZE",
+          "MAX_LENGTH",
+          "LABEL_MAP"
+        ]
+      },
+      "inputs": [
+        "model",
+        "data"
+      ],
+      "outputs": [
+        "predictions"
+      ],
+      "bindings": {
+        "data": {
+          "env": "DATA",
+          "default": "/data/in/eval.parquet"
+        },
+        "model": {
+          "env": "MODEL",
+          "default": "/data/in/model"
+        },
+        "predictions": {
+          "env": "PREDICTIONS",
+          "default": "/data/out/predictions.parquet"
+        }
+      },
+      "interface": {
+        "mode": "open",
+        "args": [],
+        "env": [
+          {
+            "name": "MODEL",
+            "type": "file",
+            "reads": [
+              {
+                "artifact": "model"
+              }
+            ]
+          },
+          {
+            "name": "DATA",
+            "type": "file",
+            "reads": [
+              {
+                "artifact": "data"
+              }
+            ]
+          },
+          {
+            "name": "PREDICTIONS",
+            "type": "file",
+            "writes": [
+              {
+                "artifact": "predictions"
+              }
+            ]
+          },
+          {
+            "name": "RF_SEED",
+            "type": "int",
+            "role": "seed"
+          },
+          {
+            "name": "BATCH_SIZE",
+            "type": "str"
+          },
+          {
+            "name": "MAX_LENGTH",
+            "type": "str"
+          },
+          {
+            "name": "LABEL_MAP",
+            "type": "str"
+          }
+        ],
+        "files": {},
+        "streams": {
+          "stdin": "none",
+          "stdout": "log",
+          "stderr": "log"
+        }
+      },
+      "env": {
+        "BLIS_NUM_THREADS": "1",
+        "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+        "MKL_NUM_THREADS": "1",
+        "NUMEXPR_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "PYTHONHASHSEED": "0",
+        "RF_RUNTIME_FRAMEWORKS": "numpy,torch,transformers",
+        "RF_RUNTIME_LEVEL": "serial",
+        "RF_RUNTIME_PROFILE": "reproflow/serial",
+        "RF_RUNTIME_THREADS": "1",
+        "RF_SEED_DEFAULT": "0",
+        "RF_SEED_SOURCE": "env:RF_SEED",
+        "VECLIB_MAXIMUM_THREADS": "1"
+      },
+      "host_requirements": []
+    }
+  },
+  "default_node": "run",
+  "addons": {},
+  "origins": {
+    "/artifacts/data": "pyproject.toml [tool.reproflow.artifacts.data]",
+    "/artifacts/model": "pyproject.toml [tool.reproflow.artifacts.model]",
+    "/artifacts/predictions": "pyproject.toml [tool.reproflow.artifacts.predictions]",
+    "/container/image": "derived: name:version-<digest of the rest of the spec>",
+    "/container/shm_size": "derived: frameworks that hand data over shared memory (rfpy profiles.CONTAINER_SHM)",
+    "/default_node": "default (first node)",
+    "/environment/cuda_archs": "default (V100 (7.0) to H100 (9.0))",
+    "/environment/dependencies": "pyproject.toml [project].dependencies",
+    "/environment/lock/manager": "inferred: uv.lock exists",
+    "/environment/lock/packages": "uv.lock (resolved by uv)",
+    "/environment/lock/sha256": "uv.lock (resolved by uv)",
+    "/environment/nixpkgs": "pyproject.toml [tool.reproflow].nixpkgs",
+    "/environment/python": "pyproject.toml [tool.reproflow].python",
+    "/environment/scaffold": "pyproject.toml [tool.reproflow].scaffold",
+    "/environment/torch_extensions": "rf-py's known torch extensions",
+    "/environment/wrapper_cwd": "default (relative paths resolve against the caller's cwd)",
+    "/nodes/run/bindings/data": "pyproject.toml [tool.reproflow.nodes.run].inputs.data",
+    "/nodes/run/bindings/model": "pyproject.toml [tool.reproflow.nodes.run].inputs.model",
+    "/nodes/run/bindings/predictions": "pyproject.toml [tool.reproflow.nodes.run].outputs.predictions",
+    "/nodes/run/env": "derived: profile env + seed binding (baked into the node's wrapper)",
+    "/nodes/run/host_requirements": "derived from scaffold 'uv-torch'",
+    "/nodes/run/interface": "derived: the older inputs/outputs, seed and options (open)",
+    "/nodes/run/options": "pyproject.toml [tool.reproflow.nodes.run].options",
+    "/nodes/run/profile/env": "rf-py profiles: level 'serial' over numpy, torch, transformers; python: PYTHONHASHSEED; numpy: OMP_NUM_THREADS, OPENBLAS_NUM_THREADS, MKL_NUM_THREADS, VECLIB_MAXIMUM_THREADS, NUMEXPR_NUM_THREADS, BLIS_NUM_THREADS; torch: CUBLAS_WORKSPACE_CONFIG",
+    "/nodes/run/profile/frameworks": "detected in uv.lock",
+    "/nodes/run/profile/in_process_report": "derived: level 'serial' has in-process actions; runtime addon not registered",
+    "/nodes/run/profile/level": "pyproject.toml [tool.reproflow.nodes.run].profile",
+    "/nodes/run/run": "pyproject.toml [tool.reproflow.nodes.run].run",
+    "/nodes/run/seed": "pyproject.toml [tool.reproflow.nodes.run].seed",
+    "/nodes/run/summary": "pyproject.toml [tool.reproflow.nodes.run].summary",
+    "/nodes/run/template": "pyproject.toml [tool.reproflow.nodes.run].template",
+    "/project/description": "pyproject.toml [project].description",
+    "/project/name": "pyproject.toml [project].name",
+    "/project/version": "pyproject.toml [project].version",
+    "/source/boundary_files": "source roots + pyproject.toml + uv.lock",
+    "/source/digest": "sha256 over (path, sha256) of boundary files",
+    "/source/roots": "inferred from [tool.hatch.build.targets.wheel].packages"
+  },
+  "container": {
+    "image": "text-classifier-predict:0.1.0-1db69a0956af",
+    "workdir": "/work",
+    "entrypoints": {
+      "run": "/bin/run"
+    },
+    "shm_size": {
+      "run": "1g"
+    }
+  },
+  "spec_digest": "3931a896394705d86e8be5143f2d1c9b8c69b69dc951f8de55162e1af2c4e993"
+}

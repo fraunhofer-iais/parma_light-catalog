@@ -1,0 +1,31 @@
+[project]
+name = "classification-metrics"
+version = "0.1.0"
+description = "Classification metrics with bootstrap confidence intervals, checked against limits"
+requires-python = ">=3.12,<3.13"
+dependencies = ["numpy", "pandas", "pyarrow", "scikit-learn"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/classification_metrics"]
+
+[tool.reproflow]
+nixpkgs = "nixos-25.11"
+python = "python312"
+
+[tool.reproflow.nodes.run]
+run = "classification_metrics.node:main"
+summary = "Classification metrics with bootstrap confidence intervals, checked against limits"
+template = "sklearn_inference"
+profile = "serial"
+seed = { env = "RF_SEED", default = 0 }
+options = { env = ["THRESHOLDS", "CHECK_ON", "BOOTSTRAP"] }
+inputs = { predictions = { env = "PREDICTIONS", default = "/data/in/predictions.parquet" } }
+outputs = { metrics = { env = "METRICS", default = "/data/out/metrics.json" } }
+
+[tool.reproflow.artifacts]
+predictions = { kind = "file", format = "parquet", fingerprint = "sha256" }
+metrics = { kind = "file", format = "json", fingerprint = "canonical_json" }

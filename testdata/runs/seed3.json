@@ -1,0 +1,13 @@
+{
+  "schema": "parma-catalog/report/v1",
+  "node": "classification-metrics",
+  "version": "0.1.0",
+  "inputs": {},
+  "results": {
+    "metrics": {
+      "accuracy": 0.68
+    }
+  },
+  "checks": [],
+  "passed": true
+}

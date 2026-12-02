@@ -1,0 +1,257 @@
+{
+  "schema_version": "reproflow.spec/0.1",
+  "generated": "DERIVED FILE - do not edit. Regenerate with `reproflow compile`.",
+  "plugin": {
+    "name": "rf-py",
+    "language": "python",
+    "version": "0.0.5"
+  },
+  "inputs": {
+    "pyproject.toml": "5675d2c728bee5235ad4e546677f70a9bc4b64846385e05a0a54bb918868f991",
+    "uv.lock": "44a8f316d8b5ae15226eb333b1a02f5c1a80a16d35eded34384d5e02cbbfa522"
+  },
+  "project": {
+    "name": "onnx-predict",
+    "version": "0.1.0",
+    "description": "Batch inference with any ONNX classifier into the predictions schema"
+  },
+  "environment": {
+    "python": "python312",
+    "nixpkgs": "nixos-25.11",
+    "scaffold": "uv",
+    "wrapper_cwd": "caller",
+    "dependencies": [
+      "numpy",
+      "onnxruntime",
+      "pandas",
+      "pyarrow"
+    ],
+    "lock": {
+      "manager": "uv",
+      "file": "uv.lock",
+      "sha256": "44a8f316d8b5ae15226eb333b1a02f5c1a80a16d35eded34384d5e02cbbfa522",
+      "packages": {
+        "flatbuffers": "25.12.19",
+        "numpy": "2.5.4",
+        "onnxruntime": "1.31.1",
+        "packaging": "26.3",
+        "pandas": "3.1.1",
+        "protobuf": "7.36.2",
+        "pyarrow": "26.0.1",
+        "python-dateutil": "4.0.0",
+        "tzdata": "2026.6"
+      }
+    }
+  },
+  "source": {
+    "layout": "roots",
+    "roots": [
+      "src"
+    ],
+    "boundary_files": [
+      "src/onnx_predict/__init__.py",
+      "src/onnx_predict/node.py",
+      "pyproject.toml",
+      "uv.lock"
+    ],
+    "digest": "b3e178cedb800bec92bfc4b3e8b0684cdf9335580625be730b1b5aea48baaff2"
+  },
+  "artifacts": {
+    "model": {
+      "kind": "file",
+      "format": "onnx",
+      "fingerprint": "sha256"
+    },
+    "data": {
+      "kind": "file",
+      "format": "parquet",
+      "fingerprint": "sha256"
+    },
+    "predictions": {
+      "kind": "file",
+      "format": "parquet",
+      "fingerprint": "sha256"
+    }
+  },
+  "nodes": {
+    "run": {
+      "run": "onnx_predict.node:main",
+      "summary": "Batch inference with any ONNX classifier into the predictions schema",
+      "template": "sklearn_inference",
+      "profile": {
+        "level": "serial",
+        "threads": 1,
+        "name": "reproflow/serial",
+        "frameworks": [
+          "numpy",
+          "onnxruntime"
+        ],
+        "env": {
+          "BLIS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "NUMEXPR_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "RF_RUNTIME_FRAMEWORKS": "numpy,onnxruntime",
+          "RF_RUNTIME_LEVEL": "serial",
+          "RF_RUNTIME_PROFILE": "reproflow/serial",
+          "RF_RUNTIME_THREADS": "1",
+          "VECLIB_MAXIMUM_THREADS": "1"
+        },
+        "in_process_report": false
+      },
+      "seed": {
+        "env": "RF_SEED",
+        "default": 0
+      },
+      "options": {
+        "env": [
+          "FEATURES",
+          "ID_COLUMN",
+          "LABEL_COLUMN"
+        ]
+      },
+      "inputs": [
+        "model",
+        "data"
+      ],
+      "outputs": [
+        "predictions"
+      ],
+      "bindings": {
+        "data": {
+          "env": "DATA",
+          "default": "/data/in/data.parquet"
+        },
+        "model": {
+          "env": "MODEL",
+          "default": "/data/in/model.onnx"
+        },
+        "predictions": {
+          "env": "PREDICTIONS",
+          "default": "/data/out/predictions.parquet"
+        }
+      },
+      "interface": {
+        "mode": "open",
+        "args": [],
+        "env": [
+          {
+            "name": "MODEL",
+            "type": "file",
+            "reads": [
+              {
+                "artifact": "model"
+              }
+            ]
+          },
+          {
+            "name": "DATA",
+            "type": "file",
+            "reads": [
+              {
+                "artifact": "data"
+              }
+            ]
+          },
+          {
+            "name": "PREDICTIONS",
+            "type": "file",
+            "writes": [
+              {
+                "artifact": "predictions"
+              }
+            ]
+          },
+          {
+            "name": "FEATURES",
+            "type": "str"
+          },
+          {
+            "name": "ID_COLUMN",
+            "type": "str"
+          },
+          {
+            "name": "LABEL_COLUMN",
+            "type": "str"
+          },
+          {
+            "name": "RF_SEED",
+            "type": "int",
+            "role": "seed",
+            "default": 0
+          }
+        ],
+        "files": {},
+        "streams": {
+          "stdin": "none",
+          "stdout": "log",
+          "stderr": "log"
+        }
+      },
+      "env": {
+        "BLIS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "NUMEXPR_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "PYTHONHASHSEED": "0",
+        "RF_RUNTIME_FRAMEWORKS": "numpy,onnxruntime",
+        "RF_RUNTIME_LEVEL": "serial",
+        "RF_RUNTIME_PROFILE": "reproflow/serial",
+        "RF_RUNTIME_THREADS": "1",
+        "RF_SEED_DEFAULT": "0",
+        "RF_SEED_SOURCE": "env:RF_SEED",
+        "VECLIB_MAXIMUM_THREADS": "1"
+      },
+      "host_requirements": []
+    }
+  },
+  "default_node": "run",
+  "addons": {},
+  "origins": {
+    "/artifacts/data": "pyproject.toml [tool.reproflow.artifacts.data]",
+    "/artifacts/model": "pyproject.toml [tool.reproflow.artifacts.model]",
+    "/artifacts/predictions": "pyproject.toml [tool.reproflow.artifacts.predictions]",
+    "/container/image": "derived: name:version-<digest of the rest of the spec>",
+    "/default_node": "default (first node)",
+    "/environment/dependencies": "pyproject.toml [project].dependencies",
+    "/environment/lock/manager": "inferred: uv.lock exists",
+    "/environment/lock/packages": "uv.lock (resolved by uv)",
+    "/environment/lock/sha256": "uv.lock (resolved by uv)",
+    "/environment/nixpkgs": "pyproject.toml [tool.reproflow].nixpkgs",
+    "/environment/python": "pyproject.toml [tool.reproflow].python",
+    "/environment/scaffold": "default (uv.lock present)",
+    "/environment/wrapper_cwd": "default (relative paths resolve against the caller's cwd)",
+    "/nodes/run/bindings/data": "pyproject.toml [tool.reproflow.nodes.run].inputs.data",
+    "/nodes/run/bindings/model": "pyproject.toml [tool.reproflow.nodes.run].inputs.model",
+    "/nodes/run/bindings/predictions": "pyproject.toml [tool.reproflow.nodes.run].outputs.predictions",
+    "/nodes/run/env": "derived: profile env + seed binding (baked into the node's wrapper)",
+    "/nodes/run/host_requirements": "derived from scaffold 'uv'",
+    "/nodes/run/interface": "derived: the older inputs/outputs, seed and options (open); seed variable from the profile",
+    "/nodes/run/options": "pyproject.toml [tool.reproflow.nodes.run].options",
+    "/nodes/run/profile/env": "rf-py profiles: level 'serial' over numpy, onnxruntime; python: PYTHONHASHSEED; numpy: OMP_NUM_THREADS, OPENBLAS_NUM_THREADS, MKL_NUM_THREADS, VECLIB_MAXIMUM_THREADS, NUMEXPR_NUM_THREADS, BLIS_NUM_THREADS",
+    "/nodes/run/profile/frameworks": "detected in uv.lock",
+    "/nodes/run/profile/in_process_report": "derived: level 'serial' has in-process actions; runtime addon not registered",
+    "/nodes/run/profile/level": "pyproject.toml [tool.reproflow.nodes.run].profile",
+    "/nodes/run/run": "pyproject.toml [tool.reproflow.nodes.run].run",
+    "/nodes/run/seed": "default for profile 'serial' (env RF_SEED, default 0)",
+    "/nodes/run/summary": "pyproject.toml [tool.reproflow.nodes.run].summary",
+    "/nodes/run/template": "pyproject.toml [tool.reproflow.nodes.run].template",
+    "/project/description": "pyproject.toml [project].description",
+    "/project/name": "pyproject.toml [project].name",
+    "/project/version": "pyproject.toml [project].version",
+    "/source/boundary_files": "source roots + pyproject.toml + uv.lock",
+    "/source/digest": "sha256 over (path, sha256) of boundary files",
+    "/source/roots": "inferred from [tool.hatch.build.targets.wheel].packages"
+  },
+  "container": {
+    "image": "onnx-predict:0.1.0-975927d4c529",
+    "workdir": "/work",
+    "entrypoints": {
+      "run": "/bin/run"
+    }
+  },
+  "spec_digest": "91f310d4b9a29a5e02823058953868b160589df463cd2b998d7a7cd6c6d82b79"
+}

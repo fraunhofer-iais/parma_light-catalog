@@ -1,0 +1,259 @@
+{
+  "schema_version": "reproflow.spec/0.1",
+  "generated": "DERIVED FILE - do not edit. Regenerate with `reproflow compile`.",
+  "plugin": {
+    "name": "rf-py",
+    "language": "python",
+    "version": "0.0.5"
+  },
+  "inputs": {
+    "pyproject.toml": "53762066c957b9b22ecb768b1661a14499e643a48248296fcb95a73093c43d37",
+    "uv.lock": "1d9449e8d9ee76213c3a60cdf005b40859aacaf976f413973dfe25d4c36a7290"
+  },
+  "project": {
+    "name": "xgboost-train",
+    "version": "0.1.0",
+    "description": "Train an XGBoost classifier on a tabular training table"
+  },
+  "environment": {
+    "python": "python312",
+    "nixpkgs": "nixos-25.11",
+    "scaffold": "uv",
+    "wrapper_cwd": "caller",
+    "dependencies": [
+      "numpy",
+      "pandas",
+      "pyarrow",
+      "xgboost-cpu"
+    ],
+    "lock": {
+      "manager": "uv",
+      "file": "uv.lock",
+      "sha256": "1d9449e8d9ee76213c3a60cdf005b40859aacaf976f413973dfe25d4c36a7290",
+      "packages": {
+        "numpy": "2.5.4",
+        "pandas": "3.1.1",
+        "pyarrow": "26.0.1",
+        "python-dateutil": "4.0.0",
+        "scipy": "1.18.1",
+        "tzdata": "2026.6",
+        "xgboost-cpu": "3.4.1"
+      }
+    }
+  },
+  "source": {
+    "layout": "roots",
+    "roots": [
+      "src"
+    ],
+    "boundary_files": [
+      "src/xgboost_train/__init__.py",
+      "src/xgboost_train/node.py",
+      "pyproject.toml",
+      "uv.lock"
+    ],
+    "digest": "82a777ab7636ac31963186b710f975812530d9e6819a7fe020de8d49b204776c"
+  },
+  "artifacts": {
+    "train": {
+      "kind": "file",
+      "format": "parquet",
+      "fingerprint": "sha256"
+    },
+    "model": {
+      "kind": "file",
+      "format": "json",
+      "fingerprint": "sha256"
+    },
+    "training_summary": {
+      "kind": "file",
+      "format": "json",
+      "fingerprint": "canonical_json"
+    }
+  },
+  "nodes": {
+    "run": {
+      "run": "xgboost_train.node:main",
+      "summary": "Train an XGBoost classifier on a tabular training table",
+      "template": "sklearn_training",
+      "profile": {
+        "level": "serial",
+        "threads": 1,
+        "name": "reproflow/serial",
+        "frameworks": [
+          "numpy",
+          "xgboost"
+        ],
+        "env": {
+          "BLIS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "NUMEXPR_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "RF_RUNTIME_FRAMEWORKS": "numpy,xgboost",
+          "RF_RUNTIME_LEVEL": "serial",
+          "RF_RUNTIME_PROFILE": "reproflow/serial",
+          "RF_RUNTIME_THREADS": "1",
+          "VECLIB_MAXIMUM_THREADS": "1"
+        },
+        "in_process_report": false
+      },
+      "seed": {
+        "env": "RF_SEED",
+        "default": 0
+      },
+      "options": {
+        "env": [
+          "TARGET",
+          "ID_COLUMN",
+          "NUM_ROUNDS",
+          "XGB_PARAMS"
+        ]
+      },
+      "inputs": [
+        "train"
+      ],
+      "outputs": [
+        "model",
+        "training_summary"
+      ],
+      "bindings": {
+        "model": {
+          "env": "MODEL",
+          "default": "/data/out/model.json"
+        },
+        "train": {
+          "env": "TRAIN",
+          "default": "/data/in/train.parquet"
+        },
+        "training_summary": {
+          "env": "SUMMARY",
+          "default": "/data/out/training_summary.json"
+        }
+      },
+      "interface": {
+        "mode": "open",
+        "args": [],
+        "env": [
+          {
+            "name": "TRAIN",
+            "type": "file",
+            "reads": [
+              {
+                "artifact": "train"
+              }
+            ]
+          },
+          {
+            "name": "MODEL",
+            "type": "file",
+            "writes": [
+              {
+                "artifact": "model"
+              }
+            ]
+          },
+          {
+            "name": "SUMMARY",
+            "type": "file",
+            "writes": [
+              {
+                "artifact": "training_summary"
+              }
+            ]
+          },
+          {
+            "name": "RF_SEED",
+            "type": "int",
+            "role": "seed"
+          },
+          {
+            "name": "TARGET",
+            "type": "str"
+          },
+          {
+            "name": "ID_COLUMN",
+            "type": "str"
+          },
+          {
+            "name": "NUM_ROUNDS",
+            "type": "str"
+          },
+          {
+            "name": "XGB_PARAMS",
+            "type": "str"
+          }
+        ],
+        "files": {},
+        "streams": {
+          "stdin": "none",
+          "stdout": "log",
+          "stderr": "log"
+        }
+      },
+      "env": {
+        "BLIS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "NUMEXPR_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "PYTHONHASHSEED": "0",
+        "RF_RUNTIME_FRAMEWORKS": "numpy,xgboost",
+        "RF_RUNTIME_LEVEL": "serial",
+        "RF_RUNTIME_PROFILE": "reproflow/serial",
+        "RF_RUNTIME_THREADS": "1",
+        "RF_SEED_DEFAULT": "0",
+        "RF_SEED_SOURCE": "env:RF_SEED",
+        "VECLIB_MAXIMUM_THREADS": "1"
+      },
+      "host_requirements": []
+    }
+  },
+  "default_node": "run",
+  "addons": {},
+  "origins": {
+    "/artifacts/model": "pyproject.toml [tool.reproflow.artifacts.model]",
+    "/artifacts/train": "pyproject.toml [tool.reproflow.artifacts.train]",
+    "/artifacts/training_summary": "pyproject.toml [tool.reproflow.artifacts.training_summary]",
+    "/container/image": "derived: name:version-<digest of the rest of the spec>",
+    "/default_node": "default (first node)",
+    "/environment/dependencies": "pyproject.toml [project].dependencies",
+    "/environment/lock/manager": "inferred: uv.lock exists",
+    "/environment/lock/packages": "uv.lock (resolved by uv)",
+    "/environment/lock/sha256": "uv.lock (resolved by uv)",
+    "/environment/nixpkgs": "pyproject.toml [tool.reproflow].nixpkgs",
+    "/environment/python": "pyproject.toml [tool.reproflow].python",
+    "/environment/scaffold": "default (uv.lock present)",
+    "/environment/wrapper_cwd": "default (relative paths resolve against the caller's cwd)",
+    "/nodes/run/bindings/model": "pyproject.toml [tool.reproflow.nodes.run].outputs.model",
+    "/nodes/run/bindings/train": "pyproject.toml [tool.reproflow.nodes.run].inputs.train",
+    "/nodes/run/bindings/training_summary": "pyproject.toml [tool.reproflow.nodes.run].outputs.training_summary",
+    "/nodes/run/env": "derived: profile env + seed binding (baked into the node's wrapper)",
+    "/nodes/run/host_requirements": "derived from scaffold 'uv'",
+    "/nodes/run/interface": "derived: the older inputs/outputs, seed and options (open)",
+    "/nodes/run/options": "pyproject.toml [tool.reproflow.nodes.run].options",
+    "/nodes/run/profile/env": "rf-py profiles: level 'serial' over numpy, xgboost; python: PYTHONHASHSEED; numpy: OMP_NUM_THREADS, OPENBLAS_NUM_THREADS, MKL_NUM_THREADS, VECLIB_MAXIMUM_THREADS, NUMEXPR_NUM_THREADS, BLIS_NUM_THREADS",
+    "/nodes/run/profile/frameworks": "detected in uv.lock",
+    "/nodes/run/profile/in_process_report": "derived: level 'serial' has in-process actions; runtime addon not registered",
+    "/nodes/run/profile/level": "pyproject.toml [tool.reproflow.nodes.run].profile",
+    "/nodes/run/run": "pyproject.toml [tool.reproflow.nodes.run].run",
+    "/nodes/run/seed": "pyproject.toml [tool.reproflow.nodes.run].seed",
+    "/nodes/run/summary": "pyproject.toml [tool.reproflow.nodes.run].summary",
+    "/nodes/run/template": "pyproject.toml [tool.reproflow.nodes.run].template",
+    "/project/description": "pyproject.toml [project].description",
+    "/project/name": "pyproject.toml [project].name",
+    "/project/version": "pyproject.toml [project].version",
+    "/source/boundary_files": "source roots + pyproject.toml + uv.lock",
+    "/source/digest": "sha256 over (path, sha256) of boundary files",
+    "/source/roots": "inferred from [tool.hatch.build.targets.wheel].packages"
+  },
+  "container": {
+    "image": "xgboost-train:0.1.0-1711b4fee566",
+    "workdir": "/work",
+    "entrypoints": {
+      "run": "/bin/run"
+    }
+  },
+  "spec_digest": "3bc119e343330b8e85ce88ac1ae626d7aba24e11f206b011d7e68303170b9ce5"
+}

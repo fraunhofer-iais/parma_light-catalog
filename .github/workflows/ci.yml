@@ -1,0 +1,30 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: declarations and workflows
+    runs-on: ubuntu-latest
+    env:
+      PARMA_LIGHT_COMMIT: 9334481416d01a18eef70e71252c5867d4386d6a   # tag v2.1
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86  # v5.4.2
+      - name: ruff
+        run: uvx ruff@0.14.7 check .
+      - name: PARMA-light v2.1 schema and references
+        run: |
+          curl -fsSL -o /tmp/parma-schema.json \
+            "https://raw.githubusercontent.com/fraunhofer-iais/parma_light/$PARMA_LIGHT_COMMIT/src/parma/intern/schema-def-for-user-commands.json"
+          uv run --no-project --with jsonschema python3 scripts/validate.py --schema /tmp/parma-schema.json \
+            parma/nodes.parma workflows/*.parma
+      - name: declarations match the compiled specs
+        run: python3 scripts/parma_node_defs.py | diff - parma/nodes.parma

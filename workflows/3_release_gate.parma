@@ -1,0 +1,1714 @@
+data {
+  "name": "credit_train",
+  "type": "file",
+  "format": "any",
+  "storage": "platform",
+  "hash": "true",
+  "user_path": "testdata/credit/train.parquet"
+};
+
+data {
+  "name": "credit_reference",
+  "type": "file",
+  "format": "any",
+  "storage": "platform",
+  "hash": "true",
+  "user_path": "testdata/credit/test.parquet"
+};
+
+data {
+  "name": "credit_schema",
+  "type": "file",
+  "format": "json",
+  "storage": "platform",
+  "hash": "true",
+  "user_path": "testdata/credit/schema.json"
+};
+
+data {
+  "name": "credit_test",
+  "type": "file",
+  "format": "any",
+  "storage": "platform",
+  "hash": "true",
+  "user_path": "testdata/credit/test.parquet"
+};
+
+data {
+  "name": "production_predictions",
+  "type": "file",
+  "format": "any",
+  "storage": "platform",
+  "hash": "true",
+  "user_path": "testdata/credit/predictions_a.parquet"
+};
+
+node {
+  "name": "assessment_report_release",
+  "image": {
+    "name": "assessment_report",
+    "version": "1"
+  },
+  "input": {
+    "seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "RF_SEED"
+    },
+    "title": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "TITLE"
+    },
+    "required": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "REQUIRED"
+    },
+    "validation": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/in/results/validation.json"
+    },
+    "training_summary": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/in/results/training_summary.json"
+    },
+    "metrics_report": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/in/results/metrics_report.json"
+    },
+    "calibration_report": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/in/results/calibration_report.json"
+    },
+    "explanations": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/in/results/explanations.json"
+    },
+    "comparison": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/in/results/comparison.json"
+    }
+  },
+  "output": {
+    "report_html": {
+      "type": "file",
+      "format": "any",
+      "path_in_container": "/data/out/report.html"
+    },
+    "summary": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/out/summary.json"
+    }
+  }
+};
+
+node {
+  "name": "seed_variability_5",
+  "image": {
+    "name": "seed_variability",
+    "version": "1"
+  },
+  "input": {
+    "seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "RF_SEED"
+    },
+    "metrics": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "METRICS"
+    },
+    "cv_max": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "CV_MAX"
+    },
+    "seed0": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/in/runs/seed0.json"
+    },
+    "seed1": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/in/runs/seed1.json"
+    },
+    "seed2": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/in/runs/seed2.json"
+    },
+    "seed3": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/in/runs/seed3.json"
+    },
+    "seed4": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/in/runs/seed4.json"
+    }
+  },
+  "output": {
+    "variability": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/out/variability.json"
+    }
+  }
+};
+
+workflow {
+  "name": "wf_release_gate",
+  "input": {},
+  "output": {
+    "reliability_plot": {
+      "type": "file",
+      "format": "any"
+    },
+    "importance_plot": {
+      "type": "file",
+      "format": "any"
+    },
+    "release_html": {
+      "type": "file",
+      "format": "any"
+    },
+    "release_decision": {
+      "type": "file",
+      "format": "json"
+    }
+  },
+  "bind": {
+    "training_batch": {
+      "type": "file",
+      "format": "any",
+      "data": {
+        "name": "credit_train",
+        "version": "latest"
+      }
+    },
+    "reference": {
+      "type": "file",
+      "format": "any",
+      "data": {
+        "name": "credit_reference",
+        "version": "latest"
+      }
+    },
+    "schema": {
+      "type": "file",
+      "format": "any",
+      "data": {
+        "name": "credit_schema",
+        "version": "latest"
+      }
+    },
+    "test_data": {
+      "type": "file",
+      "format": "any",
+      "data": {
+        "name": "credit_test",
+        "version": "latest"
+      }
+    },
+    "production_predictions": {
+      "type": "file",
+      "format": "any",
+      "data": {
+        "name": "production_predictions",
+        "version": "latest"
+      }
+    },
+    "validate_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "validate_max_missing_fraction": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0.05"
+    },
+    "validate_drift_psi_max": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0.2"
+    },
+    "train_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "train_target": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "label"
+    },
+    "train_id_column": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "id"
+    },
+    "train_num_rounds": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "200"
+    },
+    "train_xgb_params": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": ""
+    },
+    "predict_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "predict_target": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "label"
+    },
+    "predict_id_column": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "id"
+    },
+    "predict_threshold": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0.5"
+    },
+    "metrics_thresholds": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "{\"roc_auc\": 0.7}"
+    },
+    "metrics_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "metrics_check_on": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "estimate"
+    },
+    "metrics_bootstrap": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "2000"
+    },
+    "calibration_ece_max": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0.1"
+    },
+    "calibration_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "calibration_bins": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "10"
+    },
+    "explain_watch_features": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "age"
+    },
+    "explain_max_rank": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "2"
+    },
+    "explain_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "explain_sample_size": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "500"
+    },
+    "compare_require": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "not_worse"
+    },
+    "compare_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "compare_alpha": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0.05"
+    },
+    "compare_bootstrap": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "2000"
+    },
+    "report_title": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "Release gate: credit model, new version"
+    },
+    "report_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "report_required": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": ""
+    }
+  },
+  "connect": {
+    "validation": {
+      "type": "file",
+      "format": "json"
+    },
+    "training_summary": {
+      "type": "file",
+      "format": "json"
+    },
+    "metrics_report": {
+      "type": "file",
+      "format": "json"
+    },
+    "calibration_report": {
+      "type": "file",
+      "format": "json"
+    },
+    "explanations": {
+      "type": "file",
+      "format": "json"
+    },
+    "comparison": {
+      "type": "file",
+      "format": "json"
+    },
+    "model": {
+      "type": "file",
+      "format": "json"
+    },
+    "predictions": {
+      "type": "file",
+      "format": "any"
+    }
+  },
+  "nodes": {
+    "validate": {
+      "node": {
+        "name": "tabular_data_validation",
+        "version": "latest"
+      },
+      "input": {
+        "data": "training_batch",
+        "reference": "reference",
+        "schema": "schema",
+        "seed": "validate_seed",
+        "max_missing_fraction": "validate_max_missing_fraction",
+        "drift_psi_max": "validate_drift_psi_max"
+      },
+      "output": {
+        "report": "validation"
+      }
+    },
+    "train": {
+      "node": {
+        "name": "xgboost_train",
+        "version": "latest"
+      },
+      "input": {
+        "train": "training_batch",
+        "seed": "train_seed",
+        "target": "train_target",
+        "id_column": "train_id_column",
+        "num_rounds": "train_num_rounds",
+        "xgb_params": "train_xgb_params"
+      },
+      "output": {
+        "model": "model",
+        "training_summary": "training_summary"
+      }
+    },
+    "predict": {
+      "node": {
+        "name": "xgboost_predict",
+        "version": "latest"
+      },
+      "input": {
+        "model": "model",
+        "data": "test_data",
+        "seed": "predict_seed",
+        "target": "predict_target",
+        "id_column": "predict_id_column",
+        "threshold": "predict_threshold"
+      },
+      "output": {
+        "predictions": "predictions"
+      }
+    },
+    "metrics": {
+      "node": {
+        "name": "classification_metrics",
+        "version": "latest"
+      },
+      "input": {
+        "predictions": "predictions",
+        "thresholds": "metrics_thresholds",
+        "seed": "metrics_seed",
+        "check_on": "metrics_check_on",
+        "bootstrap": "metrics_bootstrap"
+      },
+      "output": {
+        "metrics": "metrics_report"
+      }
+    },
+    "calibration": {
+      "node": {
+        "name": "calibration_assessment",
+        "version": "latest"
+      },
+      "input": {
+        "predictions": "predictions",
+        "ece_max": "calibration_ece_max",
+        "seed": "calibration_seed",
+        "bins": "calibration_bins"
+      },
+      "output": {
+        "calibration": "calibration_report",
+        "reliability_plot": "reliability_plot"
+      }
+    },
+    "explain": {
+      "node": {
+        "name": "shap_explanations",
+        "version": "latest"
+      },
+      "input": {
+        "model": "model",
+        "data": "test_data",
+        "watch_features": "explain_watch_features",
+        "max_rank": "explain_max_rank",
+        "seed": "explain_seed",
+        "sample_size": "explain_sample_size"
+      },
+      "output": {
+        "explanations": "explanations",
+        "importance_plot": "importance_plot"
+      }
+    },
+    "compare": {
+      "node": {
+        "name": "model_comparison",
+        "version": "latest"
+      },
+      "input": {
+        "predictions_a": "production_predictions",
+        "predictions_b": "predictions",
+        "require": "compare_require",
+        "seed": "compare_seed",
+        "alpha": "compare_alpha",
+        "bootstrap": "compare_bootstrap"
+      },
+      "output": {
+        "comparison": "comparison"
+      }
+    },
+    "report": {
+      "node": {
+        "name": "assessment_report_release",
+        "version": "latest"
+      },
+      "input": {
+        "validation": "validation",
+        "training_summary": "training_summary",
+        "metrics_report": "metrics_report",
+        "calibration_report": "calibration_report",
+        "explanations": "explanations",
+        "comparison": "comparison",
+        "title": "report_title",
+        "seed": "report_seed",
+        "required": "report_required"
+      },
+      "output": {
+        "report_html": "release_html",
+        "summary": "release_decision"
+      }
+    }
+  }
+};
+
+workflow {
+  "name": "wf_seed_stability",
+  "input": {},
+  "output": {
+    "summary_s0": {
+      "type": "file",
+      "format": "json"
+    },
+    "summary_s1": {
+      "type": "file",
+      "format": "json"
+    },
+    "summary_s2": {
+      "type": "file",
+      "format": "json"
+    },
+    "summary_s3": {
+      "type": "file",
+      "format": "json"
+    },
+    "summary_s4": {
+      "type": "file",
+      "format": "json"
+    },
+    "variability": {
+      "type": "file",
+      "format": "json"
+    }
+  },
+  "bind": {
+    "training_batch": {
+      "type": "file",
+      "format": "any",
+      "data": {
+        "name": "credit_train",
+        "version": "latest"
+      }
+    },
+    "test_data": {
+      "type": "file",
+      "format": "any",
+      "data": {
+        "name": "credit_test",
+        "version": "latest"
+      }
+    },
+    "train_s0_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "train_s0_target": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "label"
+    },
+    "train_s0_id_column": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "id"
+    },
+    "train_s0_num_rounds": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "200"
+    },
+    "train_s0_xgb_params": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": ""
+    },
+    "predict_s0_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "predict_s0_target": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "label"
+    },
+    "predict_s0_id_column": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "id"
+    },
+    "predict_s0_threshold": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0.5"
+    },
+    "metrics_s0_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "metrics_s0_thresholds": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": ""
+    },
+    "metrics_s0_check_on": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "estimate"
+    },
+    "metrics_s0_bootstrap": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "2000"
+    },
+    "train_s1_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "1"
+    },
+    "train_s1_target": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "label"
+    },
+    "train_s1_id_column": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "id"
+    },
+    "train_s1_num_rounds": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "200"
+    },
+    "train_s1_xgb_params": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": ""
+    },
+    "predict_s1_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "predict_s1_target": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "label"
+    },
+    "predict_s1_id_column": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "id"
+    },
+    "predict_s1_threshold": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0.5"
+    },
+    "metrics_s1_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "metrics_s1_thresholds": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": ""
+    },
+    "metrics_s1_check_on": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "estimate"
+    },
+    "metrics_s1_bootstrap": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "2000"
+    },
+    "train_s2_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "2"
+    },
+    "train_s2_target": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "label"
+    },
+    "train_s2_id_column": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "id"
+    },
+    "train_s2_num_rounds": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "200"
+    },
+    "train_s2_xgb_params": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": ""
+    },
+    "predict_s2_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "predict_s2_target": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "label"
+    },
+    "predict_s2_id_column": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "id"
+    },
+    "predict_s2_threshold": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0.5"
+    },
+    "metrics_s2_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "metrics_s2_thresholds": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": ""
+    },
+    "metrics_s2_check_on": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "estimate"
+    },
+    "metrics_s2_bootstrap": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "2000"
+    },
+    "train_s3_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "3"
+    },
+    "train_s3_target": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "label"
+    },
+    "train_s3_id_column": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "id"
+    },
+    "train_s3_num_rounds": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "200"
+    },
+    "train_s3_xgb_params": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": ""
+    },
+    "predict_s3_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "predict_s3_target": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "label"
+    },
+    "predict_s3_id_column": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "id"
+    },
+    "predict_s3_threshold": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0.5"
+    },
+    "metrics_s3_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "metrics_s3_thresholds": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": ""
+    },
+    "metrics_s3_check_on": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "estimate"
+    },
+    "metrics_s3_bootstrap": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "2000"
+    },
+    "train_s4_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "4"
+    },
+    "train_s4_target": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "label"
+    },
+    "train_s4_id_column": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "id"
+    },
+    "train_s4_num_rounds": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "200"
+    },
+    "train_s4_xgb_params": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": ""
+    },
+    "predict_s4_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "predict_s4_target": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "label"
+    },
+    "predict_s4_id_column": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "id"
+    },
+    "predict_s4_threshold": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0.5"
+    },
+    "metrics_s4_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "metrics_s4_thresholds": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": ""
+    },
+    "metrics_s4_check_on": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "estimate"
+    },
+    "metrics_s4_bootstrap": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "2000"
+    },
+    "variability_metrics": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "accuracy,roc_auc"
+    },
+    "variability_cv_max": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0.02"
+    },
+    "variability_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    }
+  },
+  "connect": {
+    "model_s0": {
+      "type": "file",
+      "format": "json"
+    },
+    "predictions_s0": {
+      "type": "file",
+      "format": "any"
+    },
+    "metrics_s0": {
+      "type": "file",
+      "format": "json"
+    },
+    "model_s1": {
+      "type": "file",
+      "format": "json"
+    },
+    "predictions_s1": {
+      "type": "file",
+      "format": "any"
+    },
+    "metrics_s1": {
+      "type": "file",
+      "format": "json"
+    },
+    "model_s2": {
+      "type": "file",
+      "format": "json"
+    },
+    "predictions_s2": {
+      "type": "file",
+      "format": "any"
+    },
+    "metrics_s2": {
+      "type": "file",
+      "format": "json"
+    },
+    "model_s3": {
+      "type": "file",
+      "format": "json"
+    },
+    "predictions_s3": {
+      "type": "file",
+      "format": "any"
+    },
+    "metrics_s3": {
+      "type": "file",
+      "format": "json"
+    },
+    "model_s4": {
+      "type": "file",
+      "format": "json"
+    },
+    "predictions_s4": {
+      "type": "file",
+      "format": "any"
+    },
+    "metrics_s4": {
+      "type": "file",
+      "format": "json"
+    }
+  },
+  "nodes": {
+    "train_s0": {
+      "node": {
+        "name": "xgboost_train",
+        "version": "latest"
+      },
+      "input": {
+        "train": "training_batch",
+        "seed": "train_s0_seed",
+        "target": "train_s0_target",
+        "id_column": "train_s0_id_column",
+        "num_rounds": "train_s0_num_rounds",
+        "xgb_params": "train_s0_xgb_params"
+      },
+      "output": {
+        "model": "model_s0",
+        "training_summary": "summary_s0"
+      }
+    },
+    "predict_s0": {
+      "node": {
+        "name": "xgboost_predict",
+        "version": "latest"
+      },
+      "input": {
+        "model": "model_s0",
+        "data": "test_data",
+        "seed": "predict_s0_seed",
+        "target": "predict_s0_target",
+        "id_column": "predict_s0_id_column",
+        "threshold": "predict_s0_threshold"
+      },
+      "output": {
+        "predictions": "predictions_s0"
+      }
+    },
+    "metrics_s0": {
+      "node": {
+        "name": "classification_metrics",
+        "version": "latest"
+      },
+      "input": {
+        "predictions": "predictions_s0",
+        "seed": "metrics_s0_seed",
+        "thresholds": "metrics_s0_thresholds",
+        "check_on": "metrics_s0_check_on",
+        "bootstrap": "metrics_s0_bootstrap"
+      },
+      "output": {
+        "metrics": "metrics_s0"
+      }
+    },
+    "train_s1": {
+      "node": {
+        "name": "xgboost_train",
+        "version": "latest"
+      },
+      "input": {
+        "train": "training_batch",
+        "seed": "train_s1_seed",
+        "target": "train_s1_target",
+        "id_column": "train_s1_id_column",
+        "num_rounds": "train_s1_num_rounds",
+        "xgb_params": "train_s1_xgb_params"
+      },
+      "output": {
+        "model": "model_s1",
+        "training_summary": "summary_s1"
+      }
+    },
+    "predict_s1": {
+      "node": {
+        "name": "xgboost_predict",
+        "version": "latest"
+      },
+      "input": {
+        "model": "model_s1",
+        "data": "test_data",
+        "seed": "predict_s1_seed",
+        "target": "predict_s1_target",
+        "id_column": "predict_s1_id_column",
+        "threshold": "predict_s1_threshold"
+      },
+      "output": {
+        "predictions": "predictions_s1"
+      }
+    },
+    "metrics_s1": {
+      "node": {
+        "name": "classification_metrics",
+        "version": "latest"
+      },
+      "input": {
+        "predictions": "predictions_s1",
+        "seed": "metrics_s1_seed",
+        "thresholds": "metrics_s1_thresholds",
+        "check_on": "metrics_s1_check_on",
+        "bootstrap": "metrics_s1_bootstrap"
+      },
+      "output": {
+        "metrics": "metrics_s1"
+      }
+    },
+    "train_s2": {
+      "node": {
+        "name": "xgboost_train",
+        "version": "latest"
+      },
+      "input": {
+        "train": "training_batch",
+        "seed": "train_s2_seed",
+        "target": "train_s2_target",
+        "id_column": "train_s2_id_column",
+        "num_rounds": "train_s2_num_rounds",
+        "xgb_params": "train_s2_xgb_params"
+      },
+      "output": {
+        "model": "model_s2",
+        "training_summary": "summary_s2"
+      }
+    },
+    "predict_s2": {
+      "node": {
+        "name": "xgboost_predict",
+        "version": "latest"
+      },
+      "input": {
+        "model": "model_s2",
+        "data": "test_data",
+        "seed": "predict_s2_seed",
+        "target": "predict_s2_target",
+        "id_column": "predict_s2_id_column",
+        "threshold": "predict_s2_threshold"
+      },
+      "output": {
+        "predictions": "predictions_s2"
+      }
+    },
+    "metrics_s2": {
+      "node": {
+        "name": "classification_metrics",
+        "version": "latest"
+      },
+      "input": {
+        "predictions": "predictions_s2",
+        "seed": "metrics_s2_seed",
+        "thresholds": "metrics_s2_thresholds",
+        "check_on": "metrics_s2_check_on",
+        "bootstrap": "metrics_s2_bootstrap"
+      },
+      "output": {
+        "metrics": "metrics_s2"
+      }
+    },
+    "train_s3": {
+      "node": {
+        "name": "xgboost_train",
+        "version": "latest"
+      },
+      "input": {
+        "train": "training_batch",
+        "seed": "train_s3_seed",
+        "target": "train_s3_target",
+        "id_column": "train_s3_id_column",
+        "num_rounds": "train_s3_num_rounds",
+        "xgb_params": "train_s3_xgb_params"
+      },
+      "output": {
+        "model": "model_s3",
+        "training_summary": "summary_s3"
+      }
+    },
+    "predict_s3": {
+      "node": {
+        "name": "xgboost_predict",
+        "version": "latest"
+      },
+      "input": {
+        "model": "model_s3",
+        "data": "test_data",
+        "seed": "predict_s3_seed",
+        "target": "predict_s3_target",
+        "id_column": "predict_s3_id_column",
+        "threshold": "predict_s3_threshold"
+      },
+      "output": {
+        "predictions": "predictions_s3"
+      }
+    },
+    "metrics_s3": {
+      "node": {
+        "name": "classification_metrics",
+        "version": "latest"
+      },
+      "input": {
+        "predictions": "predictions_s3",
+        "seed": "metrics_s3_seed",
+        "thresholds": "metrics_s3_thresholds",
+        "check_on": "metrics_s3_check_on",
+        "bootstrap": "metrics_s3_bootstrap"
+      },
+      "output": {
+        "metrics": "metrics_s3"
+      }
+    },
+    "train_s4": {
+      "node": {
+        "name": "xgboost_train",
+        "version": "latest"
+      },
+      "input": {
+        "train": "training_batch",
+        "seed": "train_s4_seed",
+        "target": "train_s4_target",
+        "id_column": "train_s4_id_column",
+        "num_rounds": "train_s4_num_rounds",
+        "xgb_params": "train_s4_xgb_params"
+      },
+      "output": {
+        "model": "model_s4",
+        "training_summary": "summary_s4"
+      }
+    },
+    "predict_s4": {
+      "node": {
+        "name": "xgboost_predict",
+        "version": "latest"
+      },
+      "input": {
+        "model": "model_s4",
+        "data": "test_data",
+        "seed": "predict_s4_seed",
+        "target": "predict_s4_target",
+        "id_column": "predict_s4_id_column",
+        "threshold": "predict_s4_threshold"
+      },
+      "output": {
+        "predictions": "predictions_s4"
+      }
+    },
+    "metrics_s4": {
+      "node": {
+        "name": "classification_metrics",
+        "version": "latest"
+      },
+      "input": {
+        "predictions": "predictions_s4",
+        "seed": "metrics_s4_seed",
+        "thresholds": "metrics_s4_thresholds",
+        "check_on": "metrics_s4_check_on",
+        "bootstrap": "metrics_s4_bootstrap"
+      },
+      "output": {
+        "metrics": "metrics_s4"
+      }
+    },
+    "variability": {
+      "node": {
+        "name": "seed_variability_5",
+        "version": "latest"
+      },
+      "input": {
+        "seed0": "metrics_s0",
+        "seed1": "metrics_s1",
+        "seed2": "metrics_s2",
+        "seed3": "metrics_s3",
+        "seed4": "metrics_s4",
+        "metrics": "variability_metrics",
+        "cv_max": "variability_cv_max",
+        "seed": "variability_seed"
+      },
+      "output": {
+        "variability": "variability"
+      }
+    }
+  }
+};
+
+run {
+  "name": "run_release_gate",
+  "workflow": {
+    "name": "wf_release_gate",
+    "version": "latest"
+  }
+};
+
+run {
+  "name": "run_seed_stability",
+  "workflow": {
+    "name": "wf_seed_stability",
+    "version": "latest"
+  }
+};
+
+data {
+  "name": "reviews_train",
+  "type": "file",
+  "format": "any",
+  "storage": "platform",
+  "hash": "true",
+  "user_path": "testdata/reviews/train.parquet"
+};
+
+data {
+  "name": "reviews_eval",
+  "type": "file",
+  "format": "any",
+  "storage": "platform",
+  "hash": "true",
+  "user_path": "testdata/reviews/eval.parquet"
+};
+
+data {
+  "name": "reviews_production_predictions",
+  "type": "file",
+  "format": "any",
+  "storage": "platform",
+  "hash": "true",
+  "user_path": "testdata/reviews/predictions_production.parquet"
+};
+
+node {
+  "name": "assessment_report_text",
+  "image": {
+    "name": "assessment_report",
+    "version": "1"
+  },
+  "input": {
+    "seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "RF_SEED"
+    },
+    "title": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "TITLE"
+    },
+    "required": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "REQUIRED"
+    },
+    "training_summary": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/in/results/training_summary.json"
+    },
+    "metrics_report": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/in/results/metrics_report.json"
+    },
+    "calibration_report": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/in/results/calibration_report.json"
+    },
+    "comparison": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/in/results/comparison.json"
+    }
+  },
+  "output": {
+    "report_html": {
+      "type": "file",
+      "format": "any",
+      "path_in_container": "/data/out/report.html"
+    },
+    "summary": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/out/summary.json"
+    }
+  }
+};
+
+workflow {
+  "name": "wf_text_release_gate",
+  "input": {},
+  "output": {
+    "mlflow_store": {
+      "type": "directory",
+      "format": "any",
+      "storage": "extern",
+      "hash": "false",
+      "user_path": "temp/parma_light-catalog/wf_text_release_gate/mlflow_store"
+    },
+    "reliability_plot": {
+      "type": "file",
+      "format": "any"
+    },
+    "release_html": {
+      "type": "file",
+      "format": "any"
+    },
+    "release_decision": {
+      "type": "file",
+      "format": "json"
+    }
+  },
+  "bind": {
+    "training_batch": {
+      "type": "file",
+      "format": "any",
+      "data": {
+        "name": "reviews_train",
+        "version": "latest"
+      }
+    },
+    "test_data": {
+      "type": "file",
+      "format": "any",
+      "data": {
+        "name": "reviews_eval",
+        "version": "latest"
+      }
+    },
+    "production_predictions": {
+      "type": "file",
+      "format": "any",
+      "data": {
+        "name": "reviews_production_predictions",
+        "version": "latest"
+      }
+    },
+    "train_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "train_num_workers": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "2"
+    },
+    "train_tune_samples": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "4"
+    },
+    "train_epochs": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "2"
+    },
+    "train_max_length": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "64"
+    },
+    "train_min_accuracy": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0.7"
+    },
+    "train_valid_fraction": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0.2"
+    },
+    "train_cuda_visible_devices": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": ""
+    },
+    "predict_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "predict_batch_size": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "32"
+    },
+    "predict_max_length": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "256"
+    },
+    "predict_label_map": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": ""
+    },
+    "metrics_thresholds": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "{\"accuracy\": 0.85}"
+    },
+    "metrics_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "metrics_check_on": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "estimate"
+    },
+    "metrics_bootstrap": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "2000"
+    },
+    "calibration_ece_max": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0.1"
+    },
+    "calibration_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "calibration_bins": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "10"
+    },
+    "compare_require": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "not_worse"
+    },
+    "compare_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "compare_alpha": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0.05"
+    },
+    "compare_bootstrap": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "2000"
+    },
+    "report_title": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "Text model release gate"
+    },
+    "report_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "report_required": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": ""
+    }
+  },
+  "connect": {
+    "training_summary": {
+      "type": "file",
+      "format": "json"
+    },
+    "metrics_report": {
+      "type": "file",
+      "format": "json"
+    },
+    "calibration_report": {
+      "type": "file",
+      "format": "json"
+    },
+    "comparison": {
+      "type": "file",
+      "format": "json"
+    },
+    "predictions": {
+      "type": "file",
+      "format": "any"
+    },
+    "model": {
+      "type": "directory",
+      "format": "any",
+      "storage": "extern",
+      "hash": "false",
+      "user_path": "temp/parma_light-catalog/wf_text_release_gate/model"
+    }
+  },
+  "nodes": {
+    "train": {
+      "node": {
+        "name": "text_classifier_train",
+        "version": "latest"
+      },
+      "input": {
+        "train": "training_batch",
+        "seed": "train_seed",
+        "num_workers": "train_num_workers",
+        "tune_samples": "train_tune_samples",
+        "epochs": "train_epochs",
+        "max_length": "train_max_length",
+        "min_accuracy": "train_min_accuracy",
+        "valid_fraction": "train_valid_fraction",
+        "cuda_visible_devices": "train_cuda_visible_devices"
+      },
+      "output": {
+        "model": "model",
+        "training_summary": "training_summary",
+        "mlflow": "mlflow_store"
+      }
+    },
+    "predict": {
+      "node": {
+        "name": "text_classifier_predict",
+        "version": "latest"
+      },
+      "input": {
+        "model": "model",
+        "data": "test_data",
+        "seed": "predict_seed",
+        "batch_size": "predict_batch_size",
+        "max_length": "predict_max_length",
+        "label_map": "predict_label_map"
+      },
+      "output": {
+        "predictions": "predictions"
+      }
+    },
+    "metrics": {
+      "node": {
+        "name": "classification_metrics",
+        "version": "latest"
+      },
+      "input": {
+        "predictions": "predictions",
+        "thresholds": "metrics_thresholds",
+        "seed": "metrics_seed",
+        "check_on": "metrics_check_on",
+        "bootstrap": "metrics_bootstrap"
+      },
+      "output": {
+        "metrics": "metrics_report"
+      }
+    },
+    "calibration": {
+      "node": {
+        "name": "calibration_assessment",
+        "version": "latest"
+      },
+      "input": {
+        "predictions": "predictions",
+        "ece_max": "calibration_ece_max",
+        "seed": "calibration_seed",
+        "bins": "calibration_bins"
+      },
+      "output": {
+        "calibration": "calibration_report",
+        "reliability_plot": "reliability_plot"
+      }
+    },
+    "compare": {
+      "node": {
+        "name": "model_comparison",
+        "version": "latest"
+      },
+      "input": {
+        "predictions_a": "production_predictions",
+        "predictions_b": "predictions",
+        "require": "compare_require",
+        "seed": "compare_seed",
+        "alpha": "compare_alpha",
+        "bootstrap": "compare_bootstrap"
+      },
+      "output": {
+        "comparison": "comparison"
+      }
+    },
+    "report": {
+      "node": {
+        "name": "assessment_report_text",
+        "version": "latest"
+      },
+      "input": {
+        "training_summary": "training_summary",
+        "metrics_report": "metrics_report",
+        "calibration_report": "calibration_report",
+        "comparison": "comparison",
+        "title": "report_title",
+        "seed": "report_seed",
+        "required": "report_required"
+      },
+      "output": {
+        "report_html": "release_html",
+        "summary": "release_decision"
+      }
+    }
+  }
+};
+
+run {
+  "name": "run_text_release_gate",
+  "workflow": {
+    "name": "wf_text_release_gate",
+    "version": "latest"
+  }
+};

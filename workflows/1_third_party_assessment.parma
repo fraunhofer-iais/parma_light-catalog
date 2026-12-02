@@ -1,0 +1,745 @@
+data {
+  "name": "customer_model",
+  "type": "file",
+  "format": "any",
+  "storage": "platform",
+  "hash": "true",
+  "user_path": "testdata/credit/customer_model.onnx"
+};
+
+data {
+  "name": "credit_test",
+  "type": "file",
+  "format": "any",
+  "storage": "platform",
+  "hash": "true",
+  "user_path": "testdata/credit/test.parquet"
+};
+
+data {
+  "name": "credit_sensitive",
+  "type": "file",
+  "format": "any",
+  "storage": "platform",
+  "hash": "true",
+  "user_path": "testdata/credit/sensitive.parquet"
+};
+
+data {
+  "name": "test_images",
+  "type": "directory",
+  "format": "any",
+  "storage": "extern",
+  "hash": "false",
+  "user_path": "testdata/images"
+};
+
+node {
+  "name": "assessment_report_credit",
+  "image": {
+    "name": "assessment_report",
+    "version": "1"
+  },
+  "input": {
+    "seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "RF_SEED"
+    },
+    "title": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "TITLE"
+    },
+    "required": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "REQUIRED"
+    },
+    "metrics": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/in/results/metrics.json"
+    },
+    "calibration": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/in/results/calibration.json"
+    },
+    "fairness": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/in/results/fairness.json"
+    }
+  },
+  "output": {
+    "report_html": {
+      "type": "file",
+      "format": "any",
+      "path_in_container": "/data/out/report.html"
+    },
+    "summary": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/out/summary.json"
+    }
+  }
+};
+
+node {
+  "name": "assessment_report_robustness",
+  "image": {
+    "name": "assessment_report",
+    "version": "1"
+  },
+  "input": {
+    "seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "RF_SEED"
+    },
+    "title": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "TITLE"
+    },
+    "required": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_in_container": "REQUIRED"
+    },
+    "metrics_clean": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/in/results/metrics_clean.json"
+    },
+    "metrics_blur3": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/in/results/metrics_blur3.json"
+    },
+    "metrics_noise3": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/in/results/metrics_noise3.json"
+    }
+  },
+  "output": {
+    "report_html": {
+      "type": "file",
+      "format": "any",
+      "path_in_container": "/data/out/report.html"
+    },
+    "summary": {
+      "type": "file",
+      "format": "json",
+      "path_in_container": "/data/out/summary.json"
+    }
+  }
+};
+
+workflow {
+  "name": "wf_credit_assessment",
+  "input": {},
+  "output": {
+    "reliability_plot": {
+      "type": "file",
+      "format": "any"
+    },
+    "selection_rate_plot": {
+      "type": "file",
+      "format": "any"
+    },
+    "assessment_html": {
+      "type": "file",
+      "format": "any"
+    },
+    "assessment_summary": {
+      "type": "file",
+      "format": "json"
+    }
+  },
+  "bind": {
+    "customer_model": {
+      "type": "file",
+      "format": "any",
+      "data": {
+        "name": "customer_model",
+        "version": "latest"
+      }
+    },
+    "test_data": {
+      "type": "file",
+      "format": "any",
+      "data": {
+        "name": "credit_test",
+        "version": "latest"
+      }
+    },
+    "sensitive_attributes": {
+      "type": "file",
+      "format": "any",
+      "data": {
+        "name": "credit_sensitive",
+        "version": "latest"
+      }
+    },
+    "predict_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "predict_features": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": ""
+    },
+    "predict_id_column": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "id"
+    },
+    "predict_label_column": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "label"
+    },
+    "metrics_thresholds": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "{\"accuracy\": 0.65, \"roc_auc\": 0.7}"
+    },
+    "metrics_check_on": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "ci_lower"
+    },
+    "metrics_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "metrics_bootstrap": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "2000"
+    },
+    "calibration_ece_max": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0.05"
+    },
+    "calibration_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "calibration_bins": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "10"
+    },
+    "fairness_dp_diff_max": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0.1"
+    },
+    "fairness_eo_diff_max": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0.1"
+    },
+    "fairness_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "fairness_sensitive_columns": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": ""
+    },
+    "fairness_min_group_size": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "30"
+    },
+    "report_title": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "Credit scoring model: third-party assessment"
+    },
+    "report_required": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "classification-metrics,calibration-assessment,fairness-assessment"
+    },
+    "report_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    }
+  },
+  "connect": {
+    "predictions": {
+      "type": "file",
+      "format": "any"
+    },
+    "metrics_report": {
+      "type": "file",
+      "format": "json"
+    },
+    "calibration_report": {
+      "type": "file",
+      "format": "json"
+    },
+    "fairness_report": {
+      "type": "file",
+      "format": "json"
+    }
+  },
+  "nodes": {
+    "predict": {
+      "node": {
+        "name": "onnx_predict",
+        "version": "latest"
+      },
+      "input": {
+        "model": "customer_model",
+        "data": "test_data",
+        "seed": "predict_seed",
+        "features": "predict_features",
+        "id_column": "predict_id_column",
+        "label_column": "predict_label_column"
+      },
+      "output": {
+        "predictions": "predictions"
+      }
+    },
+    "metrics": {
+      "node": {
+        "name": "classification_metrics",
+        "version": "latest"
+      },
+      "input": {
+        "predictions": "predictions",
+        "thresholds": "metrics_thresholds",
+        "check_on": "metrics_check_on",
+        "seed": "metrics_seed",
+        "bootstrap": "metrics_bootstrap"
+      },
+      "output": {
+        "metrics": "metrics_report"
+      }
+    },
+    "calibration": {
+      "node": {
+        "name": "calibration_assessment",
+        "version": "latest"
+      },
+      "input": {
+        "predictions": "predictions",
+        "ece_max": "calibration_ece_max",
+        "seed": "calibration_seed",
+        "bins": "calibration_bins"
+      },
+      "output": {
+        "calibration": "calibration_report",
+        "reliability_plot": "reliability_plot"
+      }
+    },
+    "fairness": {
+      "node": {
+        "name": "fairness_assessment",
+        "version": "latest"
+      },
+      "input": {
+        "predictions": "predictions",
+        "sensitive": "sensitive_attributes",
+        "dp_diff_max": "fairness_dp_diff_max",
+        "eo_diff_max": "fairness_eo_diff_max",
+        "seed": "fairness_seed",
+        "sensitive_columns": "fairness_sensitive_columns",
+        "min_group_size": "fairness_min_group_size"
+      },
+      "output": {
+        "fairness": "fairness_report",
+        "fairness_plot": "selection_rate_plot"
+      }
+    },
+    "report": {
+      "node": {
+        "name": "assessment_report_credit",
+        "version": "latest"
+      },
+      "input": {
+        "metrics": "metrics_report",
+        "calibration": "calibration_report",
+        "fairness": "fairness_report",
+        "title": "report_title",
+        "required": "report_required",
+        "seed": "report_seed"
+      },
+      "output": {
+        "report_html": "assessment_html",
+        "summary": "assessment_summary"
+      }
+    }
+  }
+};
+
+workflow {
+  "name": "wf_vision_robustness",
+  "input": {},
+  "output": {
+    "robustness_html": {
+      "type": "file",
+      "format": "any"
+    },
+    "robustness_summary": {
+      "type": "file",
+      "format": "json"
+    }
+  },
+  "bind": {
+    "clean_images": {
+      "type": "directory",
+      "format": "any",
+      "data": {
+        "name": "test_images",
+        "version": "latest"
+      }
+    },
+    "predict_clean_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "predict_clean_batch_size": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "16"
+    },
+    "metrics_clean_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "metrics_clean_thresholds": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": ""
+    },
+    "metrics_clean_check_on": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "estimate"
+    },
+    "metrics_clean_bootstrap": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "2000"
+    },
+    "corrupt_blur3_corruption": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "gaussian_blur"
+    },
+    "corrupt_blur3_severity": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "3"
+    },
+    "corrupt_blur3_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "predict_blur3_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "predict_blur3_batch_size": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "16"
+    },
+    "metrics_blur3_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "metrics_blur3_thresholds": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": ""
+    },
+    "metrics_blur3_check_on": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "estimate"
+    },
+    "metrics_blur3_bootstrap": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "2000"
+    },
+    "corrupt_noise3_corruption": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "gaussian_noise"
+    },
+    "corrupt_noise3_severity": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "3"
+    },
+    "corrupt_noise3_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "predict_noise3_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "predict_noise3_batch_size": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "16"
+    },
+    "metrics_noise3_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "metrics_noise3_thresholds": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": ""
+    },
+    "metrics_noise3_check_on": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "estimate"
+    },
+    "metrics_noise3_bootstrap": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "2000"
+    },
+    "report_title": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "Image classifier: robustness to corruptions"
+    },
+    "report_seed": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": "0"
+    },
+    "report_required": {
+      "type": "environment_var",
+      "format": "str",
+      "environment_var_value": ""
+    }
+  },
+  "connect": {
+    "predictions_clean": {
+      "type": "file",
+      "format": "any"
+    },
+    "metrics_clean": {
+      "type": "file",
+      "format": "json"
+    },
+    "images_blur3": {
+      "type": "directory",
+      "format": "any",
+      "storage": "extern",
+      "hash": "false",
+      "user_path": "temp/parma_light-catalog/wf_vision_robustness/images_blur3"
+    },
+    "predictions_blur3": {
+      "type": "file",
+      "format": "any"
+    },
+    "metrics_blur3": {
+      "type": "file",
+      "format": "json"
+    },
+    "images_noise3": {
+      "type": "directory",
+      "format": "any",
+      "storage": "extern",
+      "hash": "false",
+      "user_path": "temp/parma_light-catalog/wf_vision_robustness/images_noise3"
+    },
+    "predictions_noise3": {
+      "type": "file",
+      "format": "any"
+    },
+    "metrics_noise3": {
+      "type": "file",
+      "format": "json"
+    }
+  },
+  "nodes": {
+    "predict_clean": {
+      "node": {
+        "name": "torchvision_classifier_predict",
+        "version": "latest"
+      },
+      "input": {
+        "images": "clean_images",
+        "seed": "predict_clean_seed",
+        "batch_size": "predict_clean_batch_size"
+      },
+      "output": {
+        "predictions": "predictions_clean"
+      }
+    },
+    "metrics_clean": {
+      "node": {
+        "name": "classification_metrics",
+        "version": "latest"
+      },
+      "input": {
+        "predictions": "predictions_clean",
+        "seed": "metrics_clean_seed",
+        "thresholds": "metrics_clean_thresholds",
+        "check_on": "metrics_clean_check_on",
+        "bootstrap": "metrics_clean_bootstrap"
+      },
+      "output": {
+        "metrics": "metrics_clean"
+      }
+    },
+    "corrupt_blur3": {
+      "node": {
+        "name": "image_corruptions",
+        "version": "latest"
+      },
+      "input": {
+        "images": "clean_images",
+        "corruption": "corrupt_blur3_corruption",
+        "severity": "corrupt_blur3_severity",
+        "seed": "corrupt_blur3_seed"
+      },
+      "output": {
+        "corrupted": "images_blur3"
+      }
+    },
+    "predict_blur3": {
+      "node": {
+        "name": "torchvision_classifier_predict",
+        "version": "latest"
+      },
+      "input": {
+        "images": "images_blur3",
+        "seed": "predict_blur3_seed",
+        "batch_size": "predict_blur3_batch_size"
+      },
+      "output": {
+        "predictions": "predictions_blur3"
+      }
+    },
+    "metrics_blur3": {
+      "node": {
+        "name": "classification_metrics",
+        "version": "latest"
+      },
+      "input": {
+        "predictions": "predictions_blur3",
+        "seed": "metrics_blur3_seed",
+        "thresholds": "metrics_blur3_thresholds",
+        "check_on": "metrics_blur3_check_on",
+        "bootstrap": "metrics_blur3_bootstrap"
+      },
+      "output": {
+        "metrics": "metrics_blur3"
+      }
+    },
+    "corrupt_noise3": {
+      "node": {
+        "name": "image_corruptions",
+        "version": "latest"
+      },
+      "input": {
+        "images": "clean_images",
+        "corruption": "corrupt_noise3_corruption",
+        "severity": "corrupt_noise3_severity",
+        "seed": "corrupt_noise3_seed"
+      },
+      "output": {
+        "corrupted": "images_noise3"
+      }
+    },
+    "predict_noise3": {
+      "node": {
+        "name": "torchvision_classifier_predict",
+        "version": "latest"
+      },
+      "input": {
+        "images": "images_noise3",
+        "seed": "predict_noise3_seed",
+        "batch_size": "predict_noise3_batch_size"
+      },
+      "output": {
+        "predictions": "predictions_noise3"
+      }
+    },
+    "metrics_noise3": {
+      "node": {
+        "name": "classification_metrics",
+        "version": "latest"
+      },
+      "input": {
+        "predictions": "predictions_noise3",
+        "seed": "metrics_noise3_seed",
+        "thresholds": "metrics_noise3_thresholds",
+        "check_on": "metrics_noise3_check_on",
+        "bootstrap": "metrics_noise3_bootstrap"
+      },
+      "output": {
+        "metrics": "metrics_noise3"
+      }
+    },
+    "report": {
+      "node": {
+        "name": "assessment_report_robustness",
+        "version": "latest"
+      },
+      "input": {
+        "metrics_clean": "metrics_clean",
+        "metrics_blur3": "metrics_blur3",
+        "metrics_noise3": "metrics_noise3",
+        "title": "report_title",
+        "seed": "report_seed",
+        "required": "report_required"
+      },
+      "output": {
+        "report_html": "robustness_html",
+        "summary": "robustness_summary"
+      }
+    }
+  }
+};
+
+run {
+  "name": "run_credit_assessment",
+  "workflow": {
+    "name": "wf_credit_assessment",
+    "version": "latest"
+  }
+};
+
+run {
+  "name": "run_vision_robustness",
+  "workflow": {
+    "name": "wf_vision_robustness",
+    "version": "latest"
+  }
+};

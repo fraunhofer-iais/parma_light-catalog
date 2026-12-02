@@ -1,0 +1,295 @@
+{
+  "schema_version": "reproflow.spec/0.1",
+  "generated": "DERIVED FILE - do not edit. Regenerate with `reproflow compile`.",
+  "plugin": {
+    "name": "rf-py",
+    "language": "python",
+    "version": "0.0.5"
+  },
+  "inputs": {
+    "pyproject.toml": "dc84b4491aace0eaf7904b5a56bb81b728a5a72385c035f6a1edad9d0e03c287",
+    "uv.lock": "a892d6c48c8fec603c8b7a324820a24541c8e14c023e272f531eaca8fc1b4c2c"
+  },
+  "project": {
+    "name": "fairness-assessment",
+    "version": "0.1.0",
+    "description": "Group fairness of binary decisions: rates per group, demographic parity and equalized odds differences"
+  },
+  "environment": {
+    "python": "python312",
+    "nixpkgs": "nixos-25.11",
+    "scaffold": "uv",
+    "wrapper_cwd": "caller",
+    "dependencies": [
+      "fairlearn",
+      "matplotlib",
+      "pandas",
+      "pyarrow",
+      "scikit-learn"
+    ],
+    "lock": {
+      "manager": "uv",
+      "file": "uv.lock",
+      "sha256": "a892d6c48c8fec603c8b7a324820a24541c8e14c023e272f531eaca8fc1b4c2c",
+      "packages": {
+        "cloudpickle": "3.1.2",
+        "contourpy": "1.4.0",
+        "cycler": "0.12.1",
+        "fairlearn": "0.15.0",
+        "fonttools": "4.68.0",
+        "joblib": "1.6.0",
+        "kiwisolver": "1.5.1",
+        "matplotlib": "3.11.2",
+        "narwhals": "2.28.0",
+        "numpy": "2.5.4",
+        "packaging": "26.3",
+        "pandas": "3.1.1",
+        "pillow": "13.0.0",
+        "pyarrow": "26.0.1",
+        "pyparsing": "3.3.3",
+        "python-dateutil": "4.0.0",
+        "scikit-learn": "1.9.1",
+        "scipy": "1.18.1",
+        "threadpoolctl": "3.8.0",
+        "tzdata": "2026.6"
+      }
+    }
+  },
+  "source": {
+    "layout": "roots",
+    "roots": [
+      "src"
+    ],
+    "boundary_files": [
+      "src/fairness_assessment/__init__.py",
+      "src/fairness_assessment/node.py",
+      "pyproject.toml",
+      "uv.lock"
+    ],
+    "digest": "16022ed1328a2a415f19c8b3f8c849957f78ee877f3e60235cc627a3497635ea"
+  },
+  "artifacts": {
+    "predictions": {
+      "kind": "file",
+      "format": "parquet",
+      "fingerprint": "sha256"
+    },
+    "sensitive": {
+      "kind": "file",
+      "format": "parquet",
+      "fingerprint": "sha256"
+    },
+    "fairness": {
+      "kind": "file",
+      "format": "json",
+      "fingerprint": "canonical_json"
+    },
+    "fairness_plot": {
+      "kind": "file",
+      "format": "png",
+      "fingerprint": "sha256"
+    }
+  },
+  "nodes": {
+    "run": {
+      "run": "fairness_assessment.node:main",
+      "summary": "Group fairness of binary decisions: rates per group, demographic parity and equalized odds differences",
+      "template": "sklearn_inference",
+      "profile": {
+        "level": "serial",
+        "threads": 1,
+        "name": "reproflow/serial",
+        "frameworks": [
+          "numpy",
+          "sklearn"
+        ],
+        "env": {
+          "BLIS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "NUMEXPR_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "RF_RUNTIME_FRAMEWORKS": "numpy,sklearn",
+          "RF_RUNTIME_LEVEL": "serial",
+          "RF_RUNTIME_PROFILE": "reproflow/serial",
+          "RF_RUNTIME_THREADS": "1",
+          "VECLIB_MAXIMUM_THREADS": "1"
+        },
+        "in_process_report": false
+      },
+      "seed": {
+        "env": "RF_SEED",
+        "default": 0
+      },
+      "options": {
+        "env": [
+          "SENSITIVE_COLUMNS",
+          "DP_DIFF_MAX",
+          "EO_DIFF_MAX",
+          "MIN_GROUP_SIZE"
+        ]
+      },
+      "inputs": [
+        "predictions",
+        "sensitive"
+      ],
+      "outputs": [
+        "fairness",
+        "fairness_plot"
+      ],
+      "bindings": {
+        "fairness": {
+          "env": "FAIRNESS",
+          "default": "/data/out/fairness.json"
+        },
+        "fairness_plot": {
+          "env": "FAIRNESS_PLOT",
+          "default": "/data/out/selection_rates.png"
+        },
+        "predictions": {
+          "env": "PREDICTIONS",
+          "default": "/data/in/predictions.parquet"
+        },
+        "sensitive": {
+          "env": "SENSITIVE",
+          "default": "/data/in/sensitive.parquet"
+        }
+      },
+      "interface": {
+        "mode": "open",
+        "args": [],
+        "env": [
+          {
+            "name": "PREDICTIONS",
+            "type": "file",
+            "reads": [
+              {
+                "artifact": "predictions"
+              }
+            ]
+          },
+          {
+            "name": "SENSITIVE",
+            "type": "file",
+            "reads": [
+              {
+                "artifact": "sensitive"
+              }
+            ]
+          },
+          {
+            "name": "FAIRNESS",
+            "type": "file",
+            "writes": [
+              {
+                "artifact": "fairness"
+              }
+            ]
+          },
+          {
+            "name": "FAIRNESS_PLOT",
+            "type": "file",
+            "writes": [
+              {
+                "artifact": "fairness_plot"
+              }
+            ]
+          },
+          {
+            "name": "SENSITIVE_COLUMNS",
+            "type": "str"
+          },
+          {
+            "name": "DP_DIFF_MAX",
+            "type": "str"
+          },
+          {
+            "name": "EO_DIFF_MAX",
+            "type": "str"
+          },
+          {
+            "name": "MIN_GROUP_SIZE",
+            "type": "str"
+          },
+          {
+            "name": "RF_SEED",
+            "type": "int",
+            "role": "seed",
+            "default": 0
+          }
+        ],
+        "files": {},
+        "streams": {
+          "stdin": "none",
+          "stdout": "log",
+          "stderr": "log"
+        }
+      },
+      "env": {
+        "BLIS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "NUMEXPR_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "PYTHONHASHSEED": "0",
+        "RF_RUNTIME_FRAMEWORKS": "numpy,sklearn",
+        "RF_RUNTIME_LEVEL": "serial",
+        "RF_RUNTIME_PROFILE": "reproflow/serial",
+        "RF_RUNTIME_THREADS": "1",
+        "RF_SEED_DEFAULT": "0",
+        "RF_SEED_SOURCE": "env:RF_SEED",
+        "VECLIB_MAXIMUM_THREADS": "1"
+      },
+      "host_requirements": []
+    }
+  },
+  "default_node": "run",
+  "addons": {},
+  "origins": {
+    "/artifacts/fairness": "pyproject.toml [tool.reproflow.artifacts.fairness]",
+    "/artifacts/fairness_plot": "pyproject.toml [tool.reproflow.artifacts.fairness_plot]",
+    "/artifacts/predictions": "pyproject.toml [tool.reproflow.artifacts.predictions]",
+    "/artifacts/sensitive": "pyproject.toml [tool.reproflow.artifacts.sensitive]",
+    "/container/image": "derived: name:version-<digest of the rest of the spec>",
+    "/default_node": "default (first node)",
+    "/environment/dependencies": "pyproject.toml [project].dependencies",
+    "/environment/lock/manager": "inferred: uv.lock exists",
+    "/environment/lock/packages": "uv.lock (resolved by uv)",
+    "/environment/lock/sha256": "uv.lock (resolved by uv)",
+    "/environment/nixpkgs": "pyproject.toml [tool.reproflow].nixpkgs",
+    "/environment/python": "pyproject.toml [tool.reproflow].python",
+    "/environment/scaffold": "default (uv.lock present)",
+    "/environment/wrapper_cwd": "default (relative paths resolve against the caller's cwd)",
+    "/nodes/run/bindings/fairness": "pyproject.toml [tool.reproflow.nodes.run].outputs.fairness",
+    "/nodes/run/bindings/fairness_plot": "pyproject.toml [tool.reproflow.nodes.run].outputs.fairness_plot",
+    "/nodes/run/bindings/predictions": "pyproject.toml [tool.reproflow.nodes.run].inputs.predictions",
+    "/nodes/run/bindings/sensitive": "pyproject.toml [tool.reproflow.nodes.run].inputs.sensitive",
+    "/nodes/run/env": "derived: profile env + seed binding (baked into the node's wrapper)",
+    "/nodes/run/host_requirements": "derived from scaffold 'uv'",
+    "/nodes/run/interface": "derived: the older inputs/outputs, seed and options (open); seed variable from the profile",
+    "/nodes/run/options": "pyproject.toml [tool.reproflow.nodes.run].options",
+    "/nodes/run/profile/env": "rf-py profiles: level 'serial' over numpy, sklearn; python: PYTHONHASHSEED; numpy: OMP_NUM_THREADS, OPENBLAS_NUM_THREADS, MKL_NUM_THREADS, VECLIB_MAXIMUM_THREADS, NUMEXPR_NUM_THREADS, BLIS_NUM_THREADS",
+    "/nodes/run/profile/frameworks": "detected in uv.lock",
+    "/nodes/run/profile/in_process_report": "derived: level 'serial' has in-process actions; runtime addon not registered",
+    "/nodes/run/profile/level": "pyproject.toml [tool.reproflow.nodes.run].profile",
+    "/nodes/run/run": "pyproject.toml [tool.reproflow.nodes.run].run",
+    "/nodes/run/seed": "default for profile 'serial' (env RF_SEED, default 0)",
+    "/nodes/run/summary": "pyproject.toml [tool.reproflow.nodes.run].summary",
+    "/nodes/run/template": "pyproject.toml [tool.reproflow.nodes.run].template",
+    "/project/description": "pyproject.toml [project].description",
+    "/project/name": "pyproject.toml [project].name",
+    "/project/version": "pyproject.toml [project].version",
+    "/source/boundary_files": "source roots + pyproject.toml + uv.lock",
+    "/source/digest": "sha256 over (path, sha256) of boundary files",
+    "/source/roots": "inferred from [tool.hatch.build.targets.wheel].packages"
+  },
+  "container": {
+    "image": "fairness-assessment:0.1.0-adc04f09e9c5",
+    "workdir": "/work",
+    "entrypoints": {
+      "run": "/bin/run"
+    }
+  },
+  "spec_digest": "7cef5f1838279028eb74d790f505405132680e45a9d08164ffd1dae6e8622a69"
+}

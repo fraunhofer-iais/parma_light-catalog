@@ -1,0 +1,252 @@
+{
+  "schema_version": "reproflow.spec/0.1",
+  "generated": "DERIVED FILE - do not edit. Regenerate with `reproflow compile`.",
+  "plugin": {
+    "name": "rf-py",
+    "language": "python",
+    "version": "0.0.5"
+  },
+  "inputs": {
+    "pyproject.toml": "f420eba8fc5f64b38a0fa74c6a67fa0e74f21b14e9375629c313a1c4942dfd83",
+    "uv.lock": "6ebc3d2e53e9e2651c66504969bb8e7a53815fb699332fbaaa64d9c749ffed2b"
+  },
+  "project": {
+    "name": "model-comparison",
+    "version": "0.1.0",
+    "description": "Paired comparison of two models: McNemar test and bootstrap interval of the accuracy difference"
+  },
+  "environment": {
+    "python": "python312",
+    "nixpkgs": "nixos-25.11",
+    "scaffold": "uv",
+    "wrapper_cwd": "caller",
+    "dependencies": [
+      "numpy",
+      "pandas",
+      "pyarrow",
+      "scipy"
+    ],
+    "lock": {
+      "manager": "uv",
+      "file": "uv.lock",
+      "sha256": "6ebc3d2e53e9e2651c66504969bb8e7a53815fb699332fbaaa64d9c749ffed2b",
+      "packages": {
+        "numpy": "2.5.4",
+        "pandas": "3.1.1",
+        "pyarrow": "26.0.1",
+        "python-dateutil": "4.0.0",
+        "scipy": "1.18.1",
+        "tzdata": "2026.6"
+      }
+    }
+  },
+  "source": {
+    "layout": "roots",
+    "roots": [
+      "src"
+    ],
+    "boundary_files": [
+      "src/model_comparison/__init__.py",
+      "src/model_comparison/node.py",
+      "pyproject.toml",
+      "uv.lock"
+    ],
+    "digest": "a6ec548517e03270107ffeb93f82b3b81270b9bc248fec5fa3f9bb8c9aa570f6"
+  },
+  "artifacts": {
+    "predictions_a": {
+      "kind": "file",
+      "format": "parquet",
+      "fingerprint": "sha256"
+    },
+    "predictions_b": {
+      "kind": "file",
+      "format": "parquet",
+      "fingerprint": "sha256"
+    },
+    "comparison": {
+      "kind": "file",
+      "format": "json",
+      "fingerprint": "canonical_json"
+    }
+  },
+  "nodes": {
+    "run": {
+      "run": "model_comparison.node:main",
+      "summary": "Paired comparison of two models: McNemar test and bootstrap interval of the accuracy difference",
+      "template": "sklearn_inference",
+      "profile": {
+        "level": "serial",
+        "threads": 1,
+        "name": "reproflow/serial",
+        "frameworks": [
+          "numpy"
+        ],
+        "env": {
+          "BLIS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "NUMEXPR_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "RF_RUNTIME_FRAMEWORKS": "numpy",
+          "RF_RUNTIME_LEVEL": "serial",
+          "RF_RUNTIME_PROFILE": "reproflow/serial",
+          "RF_RUNTIME_THREADS": "1",
+          "VECLIB_MAXIMUM_THREADS": "1"
+        },
+        "in_process_report": false
+      },
+      "seed": {
+        "env": "RF_SEED",
+        "default": 0
+      },
+      "options": {
+        "env": [
+          "REQUIRE",
+          "ALPHA",
+          "BOOTSTRAP"
+        ]
+      },
+      "inputs": [
+        "predictions_a",
+        "predictions_b"
+      ],
+      "outputs": [
+        "comparison"
+      ],
+      "bindings": {
+        "comparison": {
+          "env": "COMPARISON",
+          "default": "/data/out/comparison.json"
+        },
+        "predictions_a": {
+          "env": "PREDICTIONS_A",
+          "default": "/data/in/predictions_a.parquet"
+        },
+        "predictions_b": {
+          "env": "PREDICTIONS_B",
+          "default": "/data/in/predictions_b.parquet"
+        }
+      },
+      "interface": {
+        "mode": "open",
+        "args": [],
+        "env": [
+          {
+            "name": "PREDICTIONS_A",
+            "type": "file",
+            "reads": [
+              {
+                "artifact": "predictions_a"
+              }
+            ]
+          },
+          {
+            "name": "PREDICTIONS_B",
+            "type": "file",
+            "reads": [
+              {
+                "artifact": "predictions_b"
+              }
+            ]
+          },
+          {
+            "name": "COMPARISON",
+            "type": "file",
+            "writes": [
+              {
+                "artifact": "comparison"
+              }
+            ]
+          },
+          {
+            "name": "RF_SEED",
+            "type": "int",
+            "role": "seed"
+          },
+          {
+            "name": "REQUIRE",
+            "type": "str"
+          },
+          {
+            "name": "ALPHA",
+            "type": "str"
+          },
+          {
+            "name": "BOOTSTRAP",
+            "type": "str"
+          }
+        ],
+        "files": {},
+        "streams": {
+          "stdin": "none",
+          "stdout": "log",
+          "stderr": "log"
+        }
+      },
+      "env": {
+        "BLIS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "NUMEXPR_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "PYTHONHASHSEED": "0",
+        "RF_RUNTIME_FRAMEWORKS": "numpy",
+        "RF_RUNTIME_LEVEL": "serial",
+        "RF_RUNTIME_PROFILE": "reproflow/serial",
+        "RF_RUNTIME_THREADS": "1",
+        "RF_SEED_DEFAULT": "0",
+        "RF_SEED_SOURCE": "env:RF_SEED",
+        "VECLIB_MAXIMUM_THREADS": "1"
+      },
+      "host_requirements": []
+    }
+  },
+  "default_node": "run",
+  "addons": {},
+  "origins": {
+    "/artifacts/comparison": "pyproject.toml [tool.reproflow.artifacts.comparison]",
+    "/artifacts/predictions_a": "pyproject.toml [tool.reproflow.artifacts.predictions_a]",
+    "/artifacts/predictions_b": "pyproject.toml [tool.reproflow.artifacts.predictions_b]",
+    "/container/image": "derived: name:version-<digest of the rest of the spec>",
+    "/default_node": "default (first node)",
+    "/environment/dependencies": "pyproject.toml [project].dependencies",
+    "/environment/lock/manager": "inferred: uv.lock exists",
+    "/environment/lock/packages": "uv.lock (resolved by uv)",
+    "/environment/lock/sha256": "uv.lock (resolved by uv)",
+    "/environment/nixpkgs": "pyproject.toml [tool.reproflow].nixpkgs",
+    "/environment/python": "pyproject.toml [tool.reproflow].python",
+    "/environment/scaffold": "default (uv.lock present)",
+    "/environment/wrapper_cwd": "default (relative paths resolve against the caller's cwd)",
+    "/nodes/run/bindings/comparison": "pyproject.toml [tool.reproflow.nodes.run].outputs.comparison",
+    "/nodes/run/bindings/predictions_a": "pyproject.toml [tool.reproflow.nodes.run].inputs.predictions_a",
+    "/nodes/run/bindings/predictions_b": "pyproject.toml [tool.reproflow.nodes.run].inputs.predictions_b",
+    "/nodes/run/env": "derived: profile env + seed binding (baked into the node's wrapper)",
+    "/nodes/run/host_requirements": "derived from scaffold 'uv'",
+    "/nodes/run/interface": "derived: the older inputs/outputs, seed and options (open)",
+    "/nodes/run/options": "pyproject.toml [tool.reproflow.nodes.run].options",
+    "/nodes/run/profile/env": "rf-py profiles: level 'serial' over numpy; python: PYTHONHASHSEED; numpy: OMP_NUM_THREADS, OPENBLAS_NUM_THREADS, MKL_NUM_THREADS, VECLIB_MAXIMUM_THREADS, NUMEXPR_NUM_THREADS, BLIS_NUM_THREADS",
+    "/nodes/run/profile/frameworks": "detected in uv.lock",
+    "/nodes/run/profile/in_process_report": "derived: level 'serial' has in-process actions; runtime addon not registered",
+    "/nodes/run/profile/level": "pyproject.toml [tool.reproflow.nodes.run].profile",
+    "/nodes/run/run": "pyproject.toml [tool.reproflow.nodes.run].run",
+    "/nodes/run/seed": "pyproject.toml [tool.reproflow.nodes.run].seed",
+    "/nodes/run/summary": "pyproject.toml [tool.reproflow.nodes.run].summary",
+    "/nodes/run/template": "pyproject.toml [tool.reproflow.nodes.run].template",
+    "/project/description": "pyproject.toml [project].description",
+    "/project/name": "pyproject.toml [project].name",
+    "/project/version": "pyproject.toml [project].version",
+    "/source/boundary_files": "source roots + pyproject.toml + uv.lock",
+    "/source/digest": "sha256 over (path, sha256) of boundary files",
+    "/source/roots": "inferred from [tool.hatch.build.targets.wheel].packages"
+  },
+  "container": {
+    "image": "model-comparison:0.1.0-c2f0ccc03843",
+    "workdir": "/work",
+    "entrypoints": {
+      "run": "/bin/run"
+    }
+  },
+  "spec_digest": "813ebee180151a838a1ff70a5bd8cfbe4a96479260ff3acf7ee4645b47053ac3"
+}

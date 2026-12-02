@@ -1,0 +1,255 @@
+{
+  "schema_version": "reproflow.spec/0.1",
+  "generated": "DERIVED FILE - do not edit. Regenerate with `reproflow compile`.",
+  "plugin": {
+    "name": "rf-py",
+    "language": "python",
+    "version": "0.0.5"
+  },
+  "inputs": {
+    "pyproject.toml": "3342fc9407ea478eb244787ee8a162cf2b6a3fbfb0a20b1643c788e06f37444f",
+    "uv.lock": "335000df26d90756a9a68b9ce9cac0094f16b06d8e28652a447daf37743bcf96"
+  },
+  "project": {
+    "name": "tabular-data-validation",
+    "version": "0.1.0",
+    "description": "Validate a tabular batch against a column schema and a reference batch (drift, ranges, missing values)"
+  },
+  "environment": {
+    "python": "python312",
+    "nixpkgs": "nixos-25.11",
+    "scaffold": "uv",
+    "wrapper_cwd": "caller",
+    "dependencies": [
+      "numpy",
+      "pandas",
+      "pyarrow"
+    ],
+    "lock": {
+      "manager": "uv",
+      "file": "uv.lock",
+      "sha256": "335000df26d90756a9a68b9ce9cac0094f16b06d8e28652a447daf37743bcf96",
+      "packages": {
+        "numpy": "2.5.4",
+        "pandas": "3.1.1",
+        "pyarrow": "26.0.1",
+        "python-dateutil": "4.0.0",
+        "tzdata": "2026.6"
+      }
+    }
+  },
+  "source": {
+    "layout": "roots",
+    "roots": [
+      "src"
+    ],
+    "boundary_files": [
+      "src/tabular_data_validation/__init__.py",
+      "src/tabular_data_validation/node.py",
+      "pyproject.toml",
+      "uv.lock"
+    ],
+    "digest": "3891a0c948063c0f05c3bd2ba59cd19435fc59a792fe036e8e469abdba908520"
+  },
+  "artifacts": {
+    "data": {
+      "kind": "file",
+      "format": "parquet",
+      "fingerprint": "sha256"
+    },
+    "reference": {
+      "kind": "file",
+      "format": "parquet",
+      "fingerprint": "sha256"
+    },
+    "schema": {
+      "kind": "file",
+      "format": "json",
+      "fingerprint": "canonical_json"
+    },
+    "report": {
+      "kind": "file",
+      "format": "json",
+      "fingerprint": "canonical_json"
+    }
+  },
+  "nodes": {
+    "run": {
+      "run": "tabular_data_validation.node:main",
+      "summary": "Validate a tabular batch against a column schema and a reference batch (drift, ranges, missing values)",
+      "template": "dataset_preparation",
+      "profile": {
+        "level": "seeded",
+        "threads": "host",
+        "name": "reproflow/seeded",
+        "frameworks": [
+          "numpy"
+        ],
+        "env": {
+          "PYTHONHASHSEED": "0",
+          "RF_RUNTIME_FRAMEWORKS": "numpy",
+          "RF_RUNTIME_LEVEL": "seeded",
+          "RF_RUNTIME_PROFILE": "reproflow/seeded",
+          "RF_RUNTIME_THREADS": "host"
+        },
+        "in_process_report": false
+      },
+      "seed": {
+        "env": "RF_SEED",
+        "default": 0
+      },
+      "options": {
+        "env": [
+          "MAX_MISSING_FRACTION",
+          "DRIFT_PSI_MAX"
+        ]
+      },
+      "inputs": [
+        "data",
+        "reference",
+        "schema"
+      ],
+      "outputs": [
+        "report"
+      ],
+      "bindings": {
+        "data": {
+          "env": "DATA",
+          "default": "/data/in/data.parquet"
+        },
+        "reference": {
+          "env": "REFERENCE",
+          "default": "/data/in/reference.parquet"
+        },
+        "report": {
+          "env": "REPORT",
+          "default": "/data/out/report.json"
+        },
+        "schema": {
+          "env": "SCHEMA",
+          "default": "/data/in/schema.json"
+        }
+      },
+      "interface": {
+        "mode": "open",
+        "args": [],
+        "env": [
+          {
+            "name": "DATA",
+            "type": "file",
+            "reads": [
+              {
+                "artifact": "data"
+              }
+            ]
+          },
+          {
+            "name": "REFERENCE",
+            "type": "file",
+            "reads": [
+              {
+                "artifact": "reference"
+              }
+            ]
+          },
+          {
+            "name": "SCHEMA",
+            "type": "file",
+            "reads": [
+              {
+                "artifact": "schema"
+              }
+            ]
+          },
+          {
+            "name": "REPORT",
+            "type": "file",
+            "writes": [
+              {
+                "artifact": "report"
+              }
+            ]
+          },
+          {
+            "name": "MAX_MISSING_FRACTION",
+            "type": "str"
+          },
+          {
+            "name": "DRIFT_PSI_MAX",
+            "type": "str"
+          },
+          {
+            "name": "RF_SEED",
+            "type": "int",
+            "role": "seed",
+            "default": 0
+          }
+        ],
+        "files": {},
+        "streams": {
+          "stdin": "none",
+          "stdout": "log",
+          "stderr": "log"
+        }
+      },
+      "env": {
+        "PYTHONHASHSEED": "0",
+        "RF_RUNTIME_FRAMEWORKS": "numpy",
+        "RF_RUNTIME_LEVEL": "seeded",
+        "RF_RUNTIME_PROFILE": "reproflow/seeded",
+        "RF_RUNTIME_THREADS": "host",
+        "RF_SEED_DEFAULT": "0",
+        "RF_SEED_SOURCE": "env:RF_SEED"
+      },
+      "host_requirements": []
+    }
+  },
+  "default_node": "run",
+  "addons": {},
+  "origins": {
+    "/artifacts/data": "pyproject.toml [tool.reproflow.artifacts.data]",
+    "/artifacts/reference": "pyproject.toml [tool.reproflow.artifacts.reference]",
+    "/artifacts/report": "pyproject.toml [tool.reproflow.artifacts.report]",
+    "/artifacts/schema": "pyproject.toml [tool.reproflow.artifacts.schema]",
+    "/container/image": "derived: name:version-<digest of the rest of the spec>",
+    "/default_node": "default (first node)",
+    "/environment/dependencies": "pyproject.toml [project].dependencies",
+    "/environment/lock/manager": "inferred: uv.lock exists",
+    "/environment/lock/packages": "uv.lock (resolved by uv)",
+    "/environment/lock/sha256": "uv.lock (resolved by uv)",
+    "/environment/nixpkgs": "pyproject.toml [tool.reproflow].nixpkgs",
+    "/environment/python": "pyproject.toml [tool.reproflow].python",
+    "/environment/scaffold": "default (uv.lock present)",
+    "/environment/wrapper_cwd": "default (relative paths resolve against the caller's cwd)",
+    "/nodes/run/bindings/data": "pyproject.toml [tool.reproflow.nodes.run].inputs.data",
+    "/nodes/run/bindings/reference": "pyproject.toml [tool.reproflow.nodes.run].inputs.reference",
+    "/nodes/run/bindings/report": "pyproject.toml [tool.reproflow.nodes.run].outputs.report",
+    "/nodes/run/bindings/schema": "pyproject.toml [tool.reproflow.nodes.run].inputs.schema",
+    "/nodes/run/env": "derived: profile env + seed binding (baked into the node's wrapper)",
+    "/nodes/run/host_requirements": "derived from scaffold 'uv'",
+    "/nodes/run/interface": "derived: the older inputs/outputs, seed and options (open); seed variable from the profile",
+    "/nodes/run/options": "pyproject.toml [tool.reproflow.nodes.run].options",
+    "/nodes/run/profile/env": "rf-py profiles: level 'seeded' over numpy; python: PYTHONHASHSEED",
+    "/nodes/run/profile/frameworks": "detected in uv.lock",
+    "/nodes/run/profile/in_process_report": "derived: level 'seeded' has in-process actions; runtime addon not registered",
+    "/nodes/run/profile/level": "pyproject.toml [tool.reproflow.nodes.run].profile",
+    "/nodes/run/run": "pyproject.toml [tool.reproflow.nodes.run].run",
+    "/nodes/run/seed": "default for profile 'seeded' (env RF_SEED, default 0)",
+    "/nodes/run/summary": "pyproject.toml [tool.reproflow.nodes.run].summary",
+    "/nodes/run/template": "pyproject.toml [tool.reproflow.nodes.run].template",
+    "/project/description": "pyproject.toml [project].description",
+    "/project/name": "pyproject.toml [project].name",
+    "/project/version": "pyproject.toml [project].version",
+    "/source/boundary_files": "source roots + pyproject.toml + uv.lock",
+    "/source/digest": "sha256 over (path, sha256) of boundary files",
+    "/source/roots": "inferred from [tool.hatch.build.targets.wheel].packages"
+  },
+  "container": {
+    "image": "tabular-data-validation:0.1.0-c4befa79cb8d",
+    "workdir": "/work",
+    "entrypoints": {
+      "run": "/bin/run"
+    }
+  },
+  "spec_digest": "50de71bbd8e4f6fdc992f079ad6331b05f60ee865bb7a77bcfff4605da9e1744"
+}
